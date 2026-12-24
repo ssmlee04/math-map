@@ -10,10 +10,15 @@ namespace MathMap
 def shortName (n : Name) : String :=
   (n.replacePrefix `MathMap .anonymous).toString
 
-/-- One page's JSON object. Fails if its proof depends on `sorry`. -/
+/-- The axioms of Lean's own logic. Any other axiom is an assumption nobody has proved: `sorry`,
+a declared `axiom`, or trust in compiled code (`native_decide`). -/
+def standardAxioms : Array Name := #[``propext, ``Classical.choice, ``Quot.sound]
+
+/-- One page's JSON object. Fails if the page depends on an axiom outside `standardAxioms`. -/
 def pageJson (n : Name) (kind : PageKind) : MetaM Json := do
-  if (← collectAxioms n).contains ``sorryAx then
-    throwError "page `{shortName n}` depends on `sorry`"
+  let unproved := (← collectAxioms n).filter (!standardAxioms.contains ·)
+  unless unproved.isEmpty do
+    throwError "page `{shortName n}` depends on unproved axioms: {unproved.toList}"
   let env ← getEnv
   let info ← getConstInfo n
   let some idx := env.getModuleIdxFor? n | throwError "page `{shortName n}` has no module"
