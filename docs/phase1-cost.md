@@ -2,7 +2,15 @@
 
 ## Summary
 
-19 pages, from the starting points for ℝ to the monotone convergence theorem.
+19 pages, from the starting points for ℝ to the monotone convergence theorem. All 19 are unapproved drafts; none is published.
+
+Terms used below:
+
+- **mathlib**: Lean's standard mathematics library.
+- **Dependencies** of a page: the pages its statement or proof uses. Its **dependents**: the pages that use it.
+- **Exporter**: the program that reads the dependencies out of the Lean proofs for the site.
+- **Lean lines**: the length of a page's formal statement and proof.
+- **"Proved in mathlib" fallback**: a page keeps its readable proof but rests on the library's proof instead of our own step-by-step one.
 
 | Kind | Pages | Lean lines: total (average) | Prose words: total (average) | Failed builds |
 |---|---|---|---|---|
@@ -18,18 +26,19 @@ From the controller's records, not from files in this repository.
 
 | Pages | Writing time | Writer tokens | Review |
 |---|---|---|---|
-| 1–5 | 246 s, plus 133 s for one fix | about 118k | 1 review, 1 re-review |
-| 6–9 | 169 s | about 108k | 1 review, no findings |
-| 10–15 | 200 s | about 106k | 1 review, no findings |
-| 16–19 | 172 s | about 107k | 1 review, no findings |
+| 1–5 | 246 s, plus 133 s for one fix | about 118k | 1 review, 1 re-review: one Important finding, fixed; 2 minor left open |
+| 6–9 | 169 s | about 108k | 1 review: no Critical or Important findings; 4 minor left open |
+| 10–15 | 200 s | about 106k | 1 review: no Critical or Important findings; 2 minor left open |
+| 16–19 | 172 s | about 107k | 1 review: no Critical or Important findings; 3 minor left open |
 
+- The 11 minor points left open are wording and linking matters in the prose; none affects a Lean proof. They are listed for you separately.
 - Each review took roughly 90–100k tokens and 40–80 s. In total: about 15 minutes of writing, 440k writer tokens and 450–500k review tokens.
-- Separately, the one-time infrastructure (Lean project, exporter, site) was four tasks, about 37 minutes of agent writing time, with four fix rounds. Installing Lean and mathlib took about 11 GB of disk.
+- Separately, the one-time infrastructure (Lean project, exporter, site) was four tasks, about 37 minutes of agent writing time, with four rounds of fixes (two from review findings, two from gaps found in the plan). Installing Lean and mathlib took about 11 GB of disk.
 - Your own reading and approval time has not been measured.
 
 ### Hardest pages
 
-- **Page 1, real numbers:** choosing what to state. Lean accepted a first version that proved less than the prose claimed; review found it (the one Important finding).
+- **Page 1, real numbers:** choosing what to state. Lean accepted a first version that proved less than the prose claimed; review found it (the one Important finding in the page reviews; two infrastructure reviews also had one each, fixed).
 - **Page 15, convergent sequences are bounded** (27 Lean lines, the longest): bounding the finitely many early terms needed an induction where prose would say "take the largest".
 - **Page 12, limits are unique** (26 lines): small steps that prose could easily skip had to be written out.
 - Pages 8 (22 lines) and 19 (26 lines) are long but were not difficult: page 8 has two cases with two directions each, page 19 rests on earlier pages.
@@ -42,16 +51,17 @@ From the controller's records, not from files in this repository.
 
 ### What was and was not checked
 
-- Reviews confirmed for every page that prose and Lean take the same steps, and that the prose links equal the exported dependencies.
+- Reviews confirmed for every page that the prose links equal the exported dependencies.
+- Reviews also compared the steps of prose and Lean. They match, with these exceptions: on page 9 the prose proves `x ≤ |x|` and `−x ≤ |x|` by cases, while Lean quotes mathlib for both; on page 13 Lean spells out the passage from natural to real numbers, which the prose does not mention.
 - No agent has looked at the rendered pages in a browser; they were checked through fetched HTML.
 - Lean does not check side examples in the prose. Some use an earlier result without a link, because links are kept equal to Lean dependencies.
-- The "real numbers" page has no dependents on the map, because arithmetic sits below the bottom.
+- Ordinary arithmetic and order facts about real numbers are taken as given and are not pages, so no proof links to the "real numbers" page. It has no dependents on the map.
 
 ### The next ~20 pages (to Bolzano–Weierstrass and Heine–Borel)
 
-**Extrapolation**, assuming each page costs what the average page above cost, batches stay at about 5 pages, and each batch passes one review: about 16 minutes of writing, 210 Lean lines, 5,900 prose words, and 0.8–0.9 million tokens (writing and review).
+**Extrapolation**, assuming each page costs what the average page above cost, batches stay at about 5 pages, and each batch passes one review with no fix rounds (one of the four page batches needed one): about 16 minutes of agent writing time, 210 Lean lines, 5,900 prose words, and 0.8–0.9 million tokens (writing and review). Review time (40–80 s per review) is not in the projected time, and the token figure excludes the coordinating session.
 
-**What is not known:** these 19 pages are the easy end of the subject. The next ones (subsequences, Bolzano–Weierstrass, nested intervals, open and closed sets, open covers, Heine–Borel) involve subsequence indexing, finite subcovers and set-theoretic arguments, none of which has been tried in Lean here. The assumption above may not hold for them, and there is no measurement of how far off it could be. The "proved in mathlib" fallback has not been built.
+**What is not known:** these 19 pages are the easy end of the subject. The next ones (subsequences, Bolzano–Weierstrass, nested intervals, open and closed sets, open covers, Heine–Borel) involve subsequence indexing, finite subcovers and set-theoretic arguments, none of which has been tried in Lean here. These assumptions may not hold for them, and there is no measurement of how far off it could be. The "proved in mathlib" fallback has not been built.
 
 ## Per page
 
