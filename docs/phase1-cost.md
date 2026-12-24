@@ -23,6 +23,10 @@ One row per page.
 | 13 | `inv_nat_converges` | 15 | 309 | 0 | Nothing difficult. Lean needs the passage from natural numbers to real numbers spelled out, which the prose does not mention. |
 | 14 | `SeqBounded` | 3 | 149 | 0 | Nothing. |
 | 15 | `convergent_bounded` | 27 | 396 | 0 | Bounding the finitely many early terms. The prose would normally say "take the largest"; both versions prove it by a short induction instead. |
+| 16 | `Increasing` | 3 | 174 | 0 | Nothing. |
+| 17 | `increasing_le` | 13 | 222 | 0 | Nothing. The induction runs on the gap between the indices, in both prose and Lean. |
+| 18 | `BoundedAboveSeq` | 3 | 169 | 0 | Nothing. |
+| 19 | `monotone_convergence` | 26 | 508 | 0 | Nothing difficult, because the earlier pages carry the work: the proof cites four of them. The one translation step is passing between a sequence and the set of its terms. |
 
 Notes:
 
@@ -33,3 +37,5 @@ Notes:
 - `linarith`, the tactic that does routine inequality steps, adds 27 to 43 internal lemma names to the "Mathlib facts used" list of pages 6, 8 and 9. The list is accurate but hides the few facts a reader would recognise.
 - Pages 10–15 also compiled together on the first `lake build`, which took 28 seconds. The proofs of pages 12 and 15 are the longest so far (26 and 27 lines). The length comes from following the prose step by step, not from difficulty with Lean.
 - The "Mathlib facts used" lists of pages 12, 13 and 15 have 68, 66 and 42 entries, again mostly internal lemmas of `linarith` and `ring`. None concerns limits, filters or metric spaces.
+- Pages 16–19 also compiled together on the first `lake build`, which took 32 seconds.
+- The "Mathlib facts used" list of page 19 has 37 entries, mostly internal lemmas of `linarith`. None concerns monotone sequences, suprema or convergence.

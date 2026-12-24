@@ -1,6 +1,17 @@
 {
-  "sourceHash": "ddd6429d37a1ec838e106e5a3d3e96654f7241c0a00ee4a52ee549fac6913d95",
+  "sourceHash": "56d5b9e1b99ca380fc16386f32f84786b4d4f682b197cef40f2ba4ba0f7c8bb0",
   "pages": [
+    {
+      "file": "MathMap/Monotone.lean",
+      "kind": "definition",
+      "line": 31,
+      "mathlibUses": [],
+      "name": "BoundedAboveSeq",
+      "proofDeps": [],
+      "source": "/-- The sequence `a` is bounded above: one number `M` is at least every term. -/\n@[page definition] def BoundedAboveSeq (a : ℕ → ℝ) : Prop :=\n  ∃ M, ∀ n, a n ≤ M",
+      "statement": "(ℕ → ℝ) → Prop",
+      "statementDeps": []
+    },
     {
       "file": "MathMap/Seq.lean",
       "kind": "definition",
@@ -23,6 +34,17 @@
       "proofDeps": [],
       "source": "/-- `L` is a limit of the sequence `a`: for every `ε > 0`, all terms from some index `N` on are\nat distance less than `ε` from `L`. -/\n@[page definition] def ConvergesTo (a : ℕ → ℝ) (L : ℝ) : Prop :=\n  ∀ ε > 0, ∃ N, ∀ n ≥ N, |a n - L| < ε",
       "statement": "(ℕ → ℝ) → ℝ → Prop",
+      "statementDeps": []
+    },
+    {
+      "file": "MathMap/Monotone.lean",
+      "kind": "definition",
+      "line": 13,
+      "mathlibUses": [],
+      "name": "Increasing",
+      "proofDeps": [],
+      "source": "/-- The sequence `a` is increasing: no term is larger than the next one. -/\n@[page definition] def Increasing (a : ℕ → ℝ) : Prop :=\n  ∀ n, a n ≤ a (n + 1)",
+      "statement": "(ℕ → ℝ) → Prop",
       "statementDeps": []
     },
     {
@@ -250,6 +272,24 @@
       ]
     },
     {
+      "file": "MathMap/Monotone.lean",
+      "kind": "lemma",
+      "line": 17,
+      "mathlibUses": [
+        "Nat.exists_eq_add_of_le",
+        "congrArg",
+        "le_refl",
+        "le_trans"
+      ],
+      "name": "increasing_le",
+      "proofDeps": [],
+      "source": "/-- In an increasing sequence, a term is at most every later term. -/\n@[page lemma] theorem increasing_le {a : ℕ → ℝ} (ha : Increasing a) {m n : ℕ} (m_le_n : m ≤ n) :\n    a m ≤ a n := by\n  have every_gap : ∀ k : ℕ, a m ≤ a (m + k) := by\n    intro k\n    induction k with\n    | zero => exact le_refl (a m)\n    | succ k ih =>\n      have next : a (m + k) ≤ a (m + k + 1) := ha (m + k)\n      exact le_trans ih next\n  obtain ⟨k, n_eq⟩ := Nat.exists_eq_add_of_le m_le_n\n  rw [n_eq]\n  exact every_gap k",
+      "statement": "∀ {a : ℕ → ℝ}, Increasing a → ∀ {m n : ℕ}, m ≤ n → a m ≤ a n",
+      "statementDeps": [
+        "Increasing"
+      ]
+    },
+    {
       "file": "MathMap/Seq.lean",
       "kind": "lemma",
       "line": 47,
@@ -432,6 +472,67 @@
       "statementDeps": [
         "IsSup",
         "IsUpperBound"
+      ]
+    },
+    {
+      "file": "MathMap/Monotone.lean",
+      "kind": "theorem",
+      "line": 35,
+      "mathlibUses": [
+        "And.left",
+        "Eq.symm",
+        "Iff.mpr",
+        "Mathlib.Meta.NormNum.IsInt.of_raw",
+        "Mathlib.Meta.NormNum.IsInt.to_isNat",
+        "Mathlib.Meta.NormNum.IsInt.to_raw_eq",
+        "Mathlib.Meta.NormNum.IsNat.of_raw",
+        "Mathlib.Meta.NormNum.IsNat.to_isInt",
+        "Mathlib.Meta.NormNum.IsNat.to_raw_eq",
+        "Mathlib.Meta.NormNum.isInt_add",
+        "Mathlib.Meta.NormNum.isInt_neg",
+        "Mathlib.Meta.NormNum.isNat_ofNat",
+        "Mathlib.Tactic.Linarith.add_lt_of_neg_of_le",
+        "Mathlib.Tactic.Linarith.lt_irrefl",
+        "Mathlib.Tactic.Linarith.lt_of_lt_of_eq",
+        "Mathlib.Tactic.Linarith.sub_neg_of_lt",
+        "Mathlib.Tactic.Linarith.sub_nonpos_of_le",
+        "Mathlib.Tactic.Ring.Common.add_congr",
+        "Mathlib.Tactic.Ring.Common.add_overlap_pf_zero",
+        "Mathlib.Tactic.Ring.Common.add_pf_add_gt",
+        "Mathlib.Tactic.Ring.Common.add_pf_add_lt",
+        "Mathlib.Tactic.Ring.Common.add_pf_add_overlap_zero",
+        "Mathlib.Tactic.Ring.Common.add_pf_add_zero",
+        "Mathlib.Tactic.Ring.Common.add_pf_zero_add",
+        "Mathlib.Tactic.Ring.Common.atom_pf",
+        "Mathlib.Tactic.Ring.Common.neg_add",
+        "Mathlib.Tactic.Ring.Common.neg_congr",
+        "Mathlib.Tactic.Ring.Common.neg_mul",
+        "Mathlib.Tactic.Ring.Common.neg_zero",
+        "Mathlib.Tactic.Ring.Common.sub_congr",
+        "Mathlib.Tactic.Ring.Common.sub_pf",
+        "Mathlib.Tactic.Ring.cast_zero",
+        "Mathlib.Tactic.Ring.of_eq",
+        "Nat.cast_zero",
+        "congrArg",
+        "lt_of_not_ge",
+        "sub_eq_zero_of_eq"
+      ],
+      "name": "monotone_convergence",
+      "proofDeps": [
+        "ConvergesTo",
+        "IsSup",
+        "IsUpperBound",
+        "abs_lt_iff",
+        "increasing_le",
+        "lub_property",
+        "sup_approx"
+      ],
+      "source": "/-- Every increasing sequence that is bounded above converges. -/\n@[page theorem] theorem monotone_convergence {a : ℕ → ℝ} (a_incr : Increasing a)\n    (a_bdd : BoundedAboveSeq a) : Converges a := by\n  let S : Set ℝ := {x | ∃ n, x = a n}\n  have term_mem : ∀ n, a n ∈ S := fun n => ⟨n, rfl⟩\n  have S_nonempty : S.Nonempty := ⟨a 0, term_mem 0⟩\n  obtain ⟨M, terms_le_M⟩ := a_bdd\n  have M_upper : IsUpperBound S M := by\n    intro x ⟨n, x_eq⟩\n    rw [x_eq]\n    exact terms_le_M n\n  obtain ⟨s, s_sup⟩ := lub_property S_nonempty ⟨M, M_upper⟩\n  have s_upper : IsUpperBound S s := s_sup.1\n  have to_s : ConvergesTo a s := by\n    intro ε ε_pos\n    obtain ⟨x, ⟨N, x_eq⟩, x_large⟩ := sup_approx s_sup ε ε_pos\n    have aN_large : s - ε < a N := by\n      rw [← x_eq]\n      exact x_large\n    refine ⟨N, fun n n_ge => ?_⟩\n    have aN_le : a N ≤ a n := increasing_le a_incr n_ge\n    have an_le : a n ≤ s := s_upper (a n) (term_mem n)\n    have lower : -ε < a n - s := by linarith\n    have upper : a n - s < ε := by linarith\n    exact abs_lt_iff.mpr ⟨lower, upper⟩\n  exact ⟨s, to_s⟩",
+      "statement": "∀ {a : ℕ → ℝ}, Increasing a → BoundedAboveSeq a → Converges a",
+      "statementDeps": [
+        "BoundedAboveSeq",
+        "Converges",
+        "Increasing"
       ]
     },
     {

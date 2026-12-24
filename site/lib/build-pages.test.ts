@@ -219,5 +219,5 @@ test('reports both proof headings', () => {
 
 test('real content has no problems', () => {
   vi.stubEnv('MATHMAP_DRAFTS', '1')
-  expect(getSite().pages).toHaveLength(15)
+  expect(getSite().pages).toHaveLength(19)
 })
