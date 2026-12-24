@@ -1,5 +1,60 @@
 # Phase 1 cost log
 
+## Summary
+
+19 pages, from the starting points for ℝ to the monotone convergence theorem.
+
+| Kind | Pages | Lean lines: total (average) | Prose words: total (average) | Failed builds |
+|---|---|---|---|---|
+| Starting point | 3 | 21 (7) | 1,062 (354) | 0 |
+| Definition | 7 | 22 (3) | 1,387 (198) | 0 |
+| Lemma | 5 | 68 (14) | 1,438 (288) | 0 |
+| Theorem | 4 | 88 (22) | 1,693 (423) | 0 |
+| **All** | **19** | **199 (10)** | **5,580 (294)** | **0** |
+
+### Agent effort
+
+From the controller's records, not from files in this repository.
+
+| Pages | Writing time | Writer tokens | Review |
+|---|---|---|---|
+| 1–5 | 246 s, plus 133 s for one fix | about 118k | 1 review, 1 re-review |
+| 6–9 | 169 s | about 108k | 1 review, no findings |
+| 10–15 | 200 s | about 106k | 1 review, no findings |
+| 16–19 | 172 s | about 107k | 1 review, no findings |
+
+- Each review took roughly 90–100k tokens and 40–80 s. In total: about 15 minutes of writing, 440k writer tokens and 450–500k review tokens.
+- Separately, the one-time infrastructure (Lean project, exporter, site) was four tasks, about 37 minutes of agent writing time, with four fix rounds. Installing Lean and mathlib took about 11 GB of disk.
+- Your own reading and approval time has not been measured.
+
+### Hardest pages
+
+- **Page 1, real numbers:** choosing what to state. Lean accepted a first version that proved less than the prose claimed; review found it (the one Important finding).
+- **Page 15, convergent sequences are bounded** (27 Lean lines, the longest): bounding the finitely many early terms needed an induction where prose would say "take the largest".
+- **Page 12, limits are unique** (26 lines): small steps that prose could easily skip had to be written out.
+- Pages 8 (22 lines) and 19 (26 lines) are long but were not difficult: page 8 has two cases with two directions each, page 19 rests on earlier pages.
+
+### Use of mathlib outside the allowed facts
+
+- **None found** on the 16 pages that are not starting points.
+- The 3 starting points quote mathlib by design. The least upper bound property (page 4) and the Archimedean property (page 7) are assumed, not proved. Page 7 could be proved from page 4.
+- This was checked by reviewers reading the proofs. The exported "Mathlib facts used" lists cannot confirm it in their current form: they are dominated by the internals of automation (tens of names from one routine inequality step; 68 names on page 12).
+
+### What was and was not checked
+
+- Reviews confirmed for every page that prose and Lean take the same steps, and that the prose links equal the exported dependencies.
+- No agent has looked at the rendered pages in a browser; they were checked through fetched HTML.
+- Lean does not check side examples in the prose. Some use an earlier result without a link, because links are kept equal to Lean dependencies.
+- The "real numbers" page has no dependents on the map, because arithmetic sits below the bottom.
+
+### The next ~20 pages (to Bolzano–Weierstrass and Heine–Borel)
+
+**Extrapolation**, assuming each page costs what the average page above cost, batches stay at about 5 pages, and each batch passes one review: about 16 minutes of writing, 210 Lean lines, 5,900 prose words, and 0.8–0.9 million tokens (writing and review).
+
+**What is not known:** these 19 pages are the easy end of the subject. The next ones (subsequences, Bolzano–Weierstrass, nested intervals, open and closed sets, open covers, Heine–Borel) involve subsequence indexing, finite subcovers and set-theoretic arguments, none of which has been tried in Lean here. The assumption above may not hold for them, and there is no measurement of how far off it could be. The "proved in mathlib" fallback has not been built.
+
+## Per page
+
 One row per page.
 
 - **Lean lines**: lines of the declaration as exported, including its doc comment.
@@ -26,7 +81,7 @@ One row per page.
 | 16 | `Increasing` | 3 | 174 | 0 | Nothing. |
 | 17 | `increasing_le` | 13 | 222 | 0 | Nothing. The induction runs on the gap between the indices, in both prose and Lean. |
 | 18 | `BoundedAboveSeq` | 3 | 169 | 0 | Nothing. |
-| 19 | `monotone_convergence` | 26 | 508 | 0 | Nothing difficult, because the earlier pages carry the work: the proof cites four of them. The one translation step is passing between a sequence and the set of its terms. |
+| 19 | `monotone_convergence` | 26 | 508 | 0 | Nothing difficult, because the earlier pages carry the work: the proof cites four earlier results. The one translation step is passing between a sequence and the set of its terms. |
 
 Notes:
 
