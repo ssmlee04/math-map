@@ -23,7 +23,8 @@
 - Lean proofs follow the prose proof step by step; where the prose cites one of our pages, the Lean cites that same declaration by name at that step, and vice versa.
 - Every prose file is drafted with `approved: false`. Only the owner approves. Do not change `approved` on any file.
 - Prose format (enforced by the build): header `lean`, `title`, `area`, `approved`, optional `goal: true`; `## ` headings only `Statement`, `Why it matters`, `Proof`, `Why we assume this`; `###` for sub-structure; links only `page:<Lean name>`, http(s), mailto; no raw HTML, no images; math in `$…$` and `$$…$$`.
-- Prose style: LaTeX math, every step justified, each use of an earlier page linked at the point of use; for a reader with advanced calculus and no Lean. Plain sentences; no "clearly" or "obviously"; "Why it matters" says concretely what the page is used for and claims no page that does not exist.
+- Prose style: LaTeX math, every step justified, each use of an earlier page linked at the point of use; for a reader with advanced calculus and no Lean. Plain sentences; no "clearly" or "obviously".
+- **Pages are generic (owner's rule).** A page must read as reusable from anywhere. Its prose never names, links or alludes to a specific later page or goal that depends on it ("the monotone convergence theorem uses it", "a step towards the Bolzano–Weierstrass theorem"), and never describes itself by its place in this site ("the first theorem on this site that…", "for now", "later pages"). "Why it matters" says what the result gives in general terms: what question it answers, what it lets one do. Where a page is used is shown by the automatic "Used by" and "On the way to" lists. Referring down to pages it depends on is fine.
 - Never print npm/pnpm configuration or credentials; never create `.npmrc` or `.env` files; never pass raw HTML from content to the page.
 - Lean is at `$HOME/.elan/bin`. Never let `lake` rebuild Mathlib from source.
 - After any Lean change: `node scripts/export.mjs` from the repo root; commit `data/graph.json`.
@@ -291,3 +292,21 @@ What is shown: on the goal page, above the reading list, the map as inline SVG r
 - [ ] **Step 2:** Update `README.md`: goals, marking pages known, the map, the link rules, the forbidden-notion guard; phase status (40 draft pages, none published).
 - [ ] **Step 3:** From clean: `node scripts/export.mjs`; in `site/`: `pnpm test`, `pnpm lint`, `pnpm build`. Expected: all pass; `data/graph.json` unchanged; the build publishes no pages.
 - [ ] **Step 4:** Commit.
+
+### Task 11: Make the 19 existing pages generic
+
+Run after Task 2 and before Task 3, so the new pages are written against pages that already follow the rule.
+
+**Files:**
+- Modify: `content/*.md` (the 19 phase 1 pages), as needed
+
+**Interfaces:**
+- Produces: no change to any Lean declaration, statement, proof, link target inside `## Proof`, or header field.
+
+The owner's rule (Global Constraints, "Pages are generic") applies to pages 1–19, which were written before it. Known violations, not exhaustive: `monotone-convergence-theorem.md` ("a step towards the Bolzano–Weierstrass theorem", "the first theorem on this site that needs…"); `supremum.md`, `approximating-the-supremum.md`, `increasing-sequences-preserve-order.md` ("The monotone convergence theorem uses it…"); `limit-of-a-sequence.md` ("Every later page…"); `one-over-n-tends-to-zero.md` ("the first limit on this site…"); `real-numbers.md` ("on this site", "a later proof"); `archimedean-property.md` ("for now", "this first group of pages"); `triangle-inequality.md` and `absolute-value-bound.md` (claims about use in limit proofs).
+
+- [ ] **Step 1:** Read every section of all 19 prose files and list each sentence that names, links or alludes to a later page or goal, or describes the page by its place in the site or in the order of writing.
+- [ ] **Step 2:** Rewrite each so it says what the result gives in general terms. Keep the mathematical content of examples and remarks. Do not add links to pages that depend on the page being edited. A `start` page may still say plainly that the property is assumed here and can be derived from another stated property, linking down only.
+- [ ] **Step 3:** In `site/`: `pnpm test` and `pnpm build` pass (the link check from Task 2 must still hold: no dependency link was removed from a page that needs it).
+- [ ] **Step 4:** `grep -n -i -E "on this site|step toward|uses it|later page|later proof|for now|first (theorem|limit|group)" content/*.md` returns nothing that violates the rule; list any remaining hits in the report with the reason each is acceptable.
+- [ ] **Step 5:** Commit.
