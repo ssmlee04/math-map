@@ -16,7 +16,7 @@ describe('renderMarkdown', () => {
   })
 
   test('throws on unknown page link, naming the file', () => {
-    expect(() => render('[x](page:Nope)')).toThrow(/content\/a\.md.*Nope/)
+    expect(() => render('[x](page:Nope)')).toThrow(/content\/a\.md.*unknown or unpublished page "Nope"/)
   })
 
   test.each([
@@ -50,6 +50,14 @@ describe('renderMarkdown', () => {
 
   test('throws on data link', () => {
     expect(() => render('[x](data:text/html,hi)')).toThrow(/content\/a\.md.*not allowed/)
+  })
+
+  test.each(['[x](/p/a)', '[x](p/a)'])('throws on relative link: %s', (md) => {
+    expect(() => render(md)).toThrow(/content\/a\.md.*not allowed/)
+  })
+
+  test('throws on protocol-relative link', () => {
+    expect(() => render('[x](//host/path)')).toThrow(/content\/a\.md.*not allowed/)
   })
 
   test('allows https and mailto links', () => {

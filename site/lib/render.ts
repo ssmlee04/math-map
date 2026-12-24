@@ -21,7 +21,7 @@ function rehypeLinks(slugByName: Map<string, string>) {
       if (!href.startsWith('page:')) throw new Error(`link target "${href}" is not allowed`)
       const name = href.slice('page:'.length)
       const slug = slugByName.get(name)
-      if (!slug) throw new Error(`link to unknown page "${name}"`)
+      if (!slug) throw new Error(`link to unknown or unpublished page "${name}"`)
       node.properties.href = `/p/${slug}`
     })
   }
