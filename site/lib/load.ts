@@ -25,6 +25,7 @@ export function loadProse(dir: string): Prose[] {
       const file = join(dir, name)
       const { data, content } = matter(readFileSync(file, 'utf8'))
       const section = sections(content)
+      const headings = (['Proof', 'Why we assume this'] as const).filter((h) => section.has(h))
       return {
         lean: data.lean,
         slug: name.slice(0, -'.md'.length),
@@ -34,7 +35,8 @@ export function loadProse(dir: string): Prose[] {
         approved: data.approved === true,
         statement: section.get('Statement') ?? '',
         why: section.get('Why it matters') ?? '',
-        proof: section.get('Proof') ?? section.get('Why we assume this'),
+        proof: section.get(headings[0]),
+        proofHeading: headings.length === 1 ? headings[0] : undefined,
       }
     })
 }

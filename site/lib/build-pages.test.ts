@@ -1,5 +1,9 @@
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { afterEach, expect, test, vi } from 'vitest'
 import { buildPages, getSite } from './build-pages'
+import { loadProse } from './load'
 import type { ExportedPage, Graph, Prose } from './types'
 
 function exported(name: string, over: Partial<ExportedPage> = {}): ExportedPage {
@@ -28,6 +32,7 @@ function prose(lean: string, over: Partial<Prose> = {}): Prose {
     statement: 'Statement text',
     why: 'Why text',
     proof: 'Proof text',
+    proofHeading: 'Proof',
     ...over,
   }
 }
@@ -49,6 +54,7 @@ test('joins graph and prose by lean name', () => {
       name: 'a',
       kind: 'lemma',
       statement: 'Statement text',
+      leanStatement: 'Lean type of a',
       source: 'theorem a',
       file: 'MathMap/A.lean',
       line: 1,
@@ -159,7 +165,7 @@ test('reports missing Proof section on a non-definition', () => {
   const kinds = ['lemma', 'theorem', 'start', 'definition'] as const
   const { problems } = buildPages(
     graph(...kinds.map((kind) => exported(kind, { kind }))),
-    kinds.map((kind) => prose(kind, { proof: undefined })),
+    kinds.map((kind) => prose(kind, { proof: undefined, proofHeading: undefined })),
     drafts,
   )
   expect(problems.map((p) => p.file)).toEqual([
@@ -170,6 +176,45 @@ test('reports missing Proof section on a non-definition', () => {
   expect(problems[0].message).toContain('## Proof')
   expect(problems[1].message).toContain('## Proof')
   expect(problems[2].message).toContain('## Why we assume this')
+})
+
+test('reports wrong proof heading for kind', () => {
+  const assume = 'Why we assume this' as const
+  const { problems } = buildPages(
+    graph(
+      exported('a_lemma'),
+      exported('a_theorem', { kind: 'theorem' }),
+      exported('a_start', { kind: 'start' }),
+      exported('a_definition', { kind: 'definition' }),
+      exported('assumed_definition', { kind: 'definition' }),
+      exported('good_start', { kind: 'start' }),
+    ),
+    [
+      prose('a_lemma', { proofHeading: assume }),
+      prose('a_theorem', { proofHeading: assume }),
+      prose('a_start'),
+      prose('a_definition'),
+      prose('assumed_definition', { proofHeading: assume }),
+      prose('good_start', { proofHeading: assume }),
+    ],
+    drafts,
+  )
+  expect(problems.map((p) => p.file)).toEqual(
+    ['a_lemma', 'a_theorem', 'a_start', 'a_definition', 'assumed_definition'].map((n) => `content/slug-${n}.md`),
+  )
+})
+
+test('reports both proof headings', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'mathmap-prose-'))
+  writeFileSync(
+    join(dir, 'a.md'),
+    '---\nlean: a\n---\n## Statement\ns\n## Why it matters\nw\n## Proof\np\n## Why we assume this\nq\n',
+  )
+  const { problems } = buildPages(graph(exported('a')), loadProse(dir), drafts)
+  rmSync(dir, { recursive: true, force: true })
+  expect(problems).toHaveLength(1)
+  expect(problems[0].file).toBe(join(dir, 'a.md'))
+  expect(problems[0].message).toContain('both')
 })
 
 test('real content has no problems', () => {

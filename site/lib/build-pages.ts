@@ -49,19 +49,25 @@ export function buildPages(
       continue
     }
 
-    const { lean, file, ...text } = entry
+    const { lean, file, proofHeading, ...text } = entry
     const missing: string[] = []
     if (!text.statement) missing.push('## Statement')
     if (!text.why) missing.push('## Why it matters')
-    if (page.kind !== 'definition' && !text.proof) {
-      missing.push(page.kind === 'start' ? '## Why we assume this' : '## Proof')
+    const expected = page.kind === 'definition' ? undefined : page.kind === 'start' ? 'Why we assume this' : 'Proof'
+    if (text.proof !== undefined && !proofHeading) {
+      problems.push({ file, message: `page "${lean}" has both "## Proof" and "## Why we assume this"` })
+    } else if (proofHeading && proofHeading !== expected) {
+      const fix = expected ? `use "## ${expected}"` : 'have neither'
+      problems.push({ file, message: `page "${lean}" is a ${page.kind} and must ${fix}, not "## ${proofHeading}"` })
+    } else if (expected && !text.proof) {
+      missing.push(`## ${expected}`)
     }
     for (const heading of missing) {
       problems.push({ file, message: `page "${lean}" is missing the "${heading}" section` })
     }
 
-    // `text` comes second on purpose: its `statement` replaces the Lean one.
-    if (opts.includeDrafts || text.approved) pages.push({ ...page, ...text, usedBy: [] })
+    const { statement: leanStatement, ...fromLean } = page
+    if (opts.includeDrafts || text.approved) pages.push({ ...fromLean, leanStatement, ...text, usedBy: [] })
   }
 
   if (!opts.includeDrafts) {
