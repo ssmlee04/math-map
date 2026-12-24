@@ -1,10 +1,11 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 import { buildPages, getSite } from './build-pages'
 import { hashLeanSources } from './hash'
 import { loadProse } from './load'
+import { renderMarkdown } from './render'
 import type { ExportedPage, Graph, Prose } from './types'
 
 function exported(name: string, over: Partial<ExportedPage> = {}): ExportedPage {
@@ -15,6 +16,7 @@ function exported(name: string, over: Partial<ExportedPage> = {}): ExportedPage 
     source: `theorem ${name}`,
     file: 'MathMap/A.lean',
     line: 1,
+    order: 0,
     statementDeps: [],
     proofDeps: [],
     mathlibUses: [],
@@ -59,6 +61,7 @@ test('joins graph and prose by lean name', () => {
       source: 'theorem a',
       file: 'MathMap/A.lean',
       line: 1,
+      order: 0,
       statementDeps: [],
       proofDeps: [],
       mathlibUses: [],
@@ -220,7 +223,14 @@ test('reports both proof headings', () => {
 
 test('real content has no problems', () => {
   vi.stubEnv('MATHMAP_DRAFTS', '1')
-  expect(getSite().pages).toHaveLength(19)
+  const graph: Graph = JSON.parse(readFileSync(join(process.cwd(), '..', 'data', 'graph.json'), 'utf8'))
+  const { pages } = getSite()
+  expect(pages).toHaveLength(graph.pages.length)
+
+  const slugByName = new Map(pages.map((page) => [page.name, page.slug]))
+  for (const { slug, statement, why, proof = '' } of pages) {
+    for (const md of [statement, why, proof]) renderMarkdown(md, { file: `content/${slug}.md`, slugByName })
+  }
 })
 
 describe('getSite', () => {

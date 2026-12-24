@@ -5,7 +5,7 @@ import remarkMath from 'remark-math'
 import remarkParse from 'remark-parse'
 import remarkRehype from 'remark-rehype'
 import { unified } from 'unified'
-import { visit } from 'unist-util-visit'
+import { SKIP, visit } from 'unist-util-visit'
 
 // Besides `page:`. Anything else, such as `javascript:` or a relative path, is refused.
 const ALLOWED_LINK = /^(https?:|mailto:|#)/i
@@ -27,6 +27,18 @@ function rehypeLinks(slugByName: Map<string, string>) {
   }
 }
 
+/** Refuses a `$` left over in the text. Until KaTeX runs, math is still in `code` elements. */
+function rehypeUnmatchedDollar() {
+  return (tree: Root) => {
+    visit(tree, (node) => {
+      if (node.type === 'element' && node.tagName === 'code') return SKIP
+      if (node.type === 'text' && node.value.includes('$')) {
+        throw new Error(`unmatched $ in "${node.value.trim()}"`)
+      }
+    })
+  }
+}
+
 // Commands such as \href need trust. Left alone, KaTeX prints them in red without failing.
 function refuseTrust(): never {
   throw new Error('this LaTeX command is not allowed')
@@ -40,6 +52,7 @@ export function renderMarkdown(md: string, ctx: { file: string; slugByName: Map<
       .use(remarkMath)
       .use(remarkRehype)
       .use(rehypeLinks, ctx.slugByName)
+      .use(rehypeUnmatchedDollar)
       // rehype-katex always sets throwOnError, but reports the error as a message and prints it in red.
       .use(rehypeKatex, { trust: refuseTrust })
       .use(rehypeStringify)

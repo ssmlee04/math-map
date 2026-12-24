@@ -28,6 +28,24 @@ describe('renderMarkdown', () => {
     expect(() => render(md)).toThrow(/content\/a\.md/)
   })
 
+  test.each(['Let $x be real.', 'Let $x$ and y$ be real.', '- **a $x**', '[a $x](page:IsSup)', 'It costs \\$5.'])(
+    'throws on unmatched dollar sign, naming the file: %s',
+    (md) => {
+      expect(() => render(md)).toThrow(/content\/a\.md.*unmatched \$/)
+    },
+  )
+
+  test('allows dollar signs inside code', () => {
+    expect(render('Run `echo $HOME`.')).toContain('<code>echo $HOME</code>')
+    expect(render('```\necho $HOME\n```')).toContain('echo $HOME')
+    expect(render('    echo $HOME')).toContain('echo $HOME')
+  })
+
+  test('allows dollar signs inside math', () => {
+    expect(render('It costs $$\\$5$$.')).toContain('class="katex"')
+    expect(render('$$\n\\text{\\$5}\n$$')).toContain('class="katex-display"')
+  })
+
   test('does not pass raw HTML through', () => {
     const html = render('before <script>alert(1)</script>\n\n<img src=x onerror=alert(1)>\n\nafter')
     expect(html).not.toContain('<script')

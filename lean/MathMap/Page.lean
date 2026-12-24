@@ -39,6 +39,7 @@ initialize registerBuiltinAttribute {
   descr := "marks a declaration as a Math Map page"
   add := fun decl stx kind => do
     unless kind == AttributeKind.global do throwError "`page` must be a global attribute"
+    if (getPages (← getEnv)).any (·.1 == decl) then throwError "`{decl}` is already a page"
     let pageKind ← match stx[1][0].getAtomVal with
       | "definition" => pure PageKind.definition
       | "lemma" => pure PageKind.lemma

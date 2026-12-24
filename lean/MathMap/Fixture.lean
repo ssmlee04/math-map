@@ -1,4 +1,12 @@
-import MathMap.Deps
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import Mathlib.Analysis.Normed.Field.Basic
+import Mathlib.Data.Finset.Lattice.Fold
+import Mathlib.Data.Finset.Max
+import Mathlib.MeasureTheory.MeasurableSpace.Defs
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Topology.Defs.Filter
+import MathMap.Guard
 
 /-! Tiny fake pages, asserted on at build time. -/
 
@@ -21,5 +29,147 @@ run_cmd do
   unless p == #[`MathMap.Fixture.b] do throwError "c proof deps: {p}"
   let ⟨s, p⟩ := MathMap.pageDeps env `MathMap.Fixture.D
   unless s == #[`MathMap.Fixture.A] && p.isEmpty do throwError "D deps: {s} {p}"
+
+/-- error: `MathMap.Fixture.b` is already a page -/
+#guard_msgs in attribute [page theorem] b
+
+/-! ### The guard -/
+
+open Lean
+
+def violations (page : Name) : CoreM (Array String) := do
+  let env ← getEnv
+  let some (_, kind) := (getPages env).find? (·.1 == page) | throwError "{page} is not a page"
+  return pageViolations env page kind
+
+/-- Checks that `page` is refused and that some violation names `culprit`. -/
+def assertRefused (page culprit : Name) : CoreM Unit := do
+  let found ← violations page
+  unless found.any fun v => (v.splitOn s!"`{culprit}`").length > 1 do
+    throwError "{page} should be refused for {culprit}, but its violations are {found}"
+
+def assertAllowed (page : Name) : CoreM Unit := do
+  let found ← violations page
+  unless found.isEmpty do throwError "{page} should be allowed, but its violations are {found}"
+
+/-! Refused: each family of forbidden notions. -/
+
+@[page lemma] theorem usesMonotone : ∃ f : ℕ → ℕ, ∀ n, f n ≤ f (n + 1) :=
+  have mono : Monotone fun n : ℕ => n := fun _ _ h => h
+  ⟨fun n => n, fun n => mono (Nat.le_succ n)⟩
+run_cmd Elab.Command.liftCoreM <| assertRefused ``usesMonotone ``Monotone
+
+@[page lemma] theorem usesBddAbove (S : Set ℝ) (h : ∃ b, ∀ x ∈ S, x ≤ b) : ∃ b, ∀ x ∈ S, x ≤ b :=
+  have bdd : BddAbove S := h
+  bdd
+run_cmd Elab.Command.liftCoreM <| assertRefused ``usesBddAbove ``BddAbove
+
+@[page lemma] theorem usesIsLUB (S : Set ℝ) (s : ℝ) (h : IsLUB S s) : ∀ x ∈ S, x ≤ s := h.1
+run_cmd Elab.Command.liftCoreM <| assertRefused ``usesIsLUB ``IsLUB
+
+@[page lemma] theorem usesTendsto : ∃ f : ℕ → ℕ, f 0 = 0 :=
+  have _lim : Filter.Tendsto (fun n : ℕ => n) ⊥ ⊥ := le_rfl
+  ⟨fun n => n, rfl⟩
+run_cmd Elab.Command.liftCoreM <| assertRefused ``usesTendsto ``Filter.Tendsto
+
+@[page lemma] theorem usesIsOpen (U : Set ℝ) (h : IsOpen U) : IsOpen U := h
+run_cmd Elab.Command.liftCoreM <| assertRefused ``usesIsOpen ``IsOpen
+
+@[page lemma] theorem usesIsCompact (K : Set ℝ) (h : IsCompact K) : IsCompact K := h
+run_cmd Elab.Command.liftCoreM <| assertRefused ``usesIsCompact ``IsCompact
+
+@[page lemma] theorem usesSSup (S : Set ℝ) : ∃ s, s = sSup S := ⟨_, rfl⟩
+run_cmd Elab.Command.liftCoreM do
+  assertRefused ``usesSSup ``sSup
+  assertRefused ``usesSSup ``Real.instSupSet
+
+@[page lemma] theorem usesNorm (x : ℝ) : ‖x‖ = ‖x‖ := rfl
+run_cmd Elab.Command.liftCoreM <| assertRefused ``usesNorm ``Norm.norm
+
+@[page lemma] theorem usesMeasurable {α : Type} [MeasurableSpace α] (S : Set α)
+    (h : MeasurableSet S) : MeasurableSet S := h
+run_cmd Elab.Command.liftCoreM <| assertRefused ``usesMeasurable ``MeasurableSet
+
+/-! Refused: ways of reaching a forbidden notion. -/
+
+@[page definition] def DefinedByMonotone (f : ℕ → ℕ) : Prop := Monotone f
+run_cmd Elab.Command.liftCoreM <| assertRefused ``DefinedByMonotone ``Monotone
+
+theorem monotoneHelper : ∃ f : ℕ → ℕ, ∀ n, f n ≤ f (n + 1) :=      -- not a page
+  have mono : Monotone fun n : ℕ => n := fun _ _ h => h
+  ⟨fun n => n, fun n => mono (Nat.le_succ n)⟩
+@[page lemma] theorem monotoneThroughHelper : ∃ f : ℕ → ℕ, ∀ n, f n ≤ f (n + 1) := monotoneHelper
+run_cmd Elab.Command.liftCoreM <| assertRefused ``monotoneThroughHelper ``Monotone
+
+-- The proof term names only the library's theorem, not `StrictMono`.
+@[page lemma] theorem citesTheoremAboutStrictMono (f : ℕ → ℕ) (h : ∀ n, f n < f (n + 1)) :
+    f 0 < f 5 := strictMono_nat_of_lt_succ h (by omega)
+run_cmd Elab.Command.liftCoreM do
+  assertRefused ``citesTheoremAboutStrictMono ``strictMono_nat_of_lt_succ
+  assertRefused ``citesTheoremAboutStrictMono ``StrictMono
+
+axiom assumed : (1 : ℕ) = 2
+@[page lemma] theorem fromAxiom : (1 : ℕ) = 2 := assumed
+@[page start] theorem startFromAxiom : (1 : ℕ) = 2 := assumed
+run_cmd Elab.Command.liftCoreM do
+  assertRefused ``fromAxiom ``assumed
+  assertRefused ``startFromAxiom ``assumed
+
+/-! Allowed. -/
+
+@[page start] theorem startUsesIsLUB : ∃ s : ℝ, ∀ x ∈ ({0} : Set ℝ), x ≤ s :=
+  have lub : IsLUB ({0} : Set ℝ) 0 := isLUB_singleton
+  ⟨0, fun _ hx => lub.1 hx⟩
+@[page lemma] theorem citesStart : ∃ s : ℝ, ∀ x ∈ ({0} : Set ℝ), x ≤ s := startUsesIsLUB
+run_cmd Elab.Command.liftCoreM do
+  assertAllowed ``startUsesIsLUB
+  assertAllowed ``citesStart
+
+def double : ℕ → ℕ
+  | 0 => 0
+  | n + 1 => double n + 2
+
+@[page lemma] theorem usesElementarySets (F U : Set ℝ) (s : Finset (Option ℕ)) (x : ℝ)
+    (hx : x ∉ F) :
+    x ∈ Fᶜ ∧ F ∩ U ⊆ {y | y ∈ U ∧ |y| ≤ max |y| 1} ∧ none ∈ insert none (s ∪ s.image id) ∧
+      min x 1 ≤ x ∧ ∀ n, double n = 2 * n := by
+  refine ⟨hx, fun y hy => ⟨hy.2, le_max_left _ _⟩, by simp, min_le_left _ _, fun n => ?_⟩
+  induction n with
+  | zero => rfl
+  | succ n ih => rw [double, ih]; omega
+run_cmd Elab.Command.liftCoreM <| assertAllowed ``usesElementarySets
+
+@[page lemma] theorem usesAutomation (x y : ℝ) (hx : 0 < x) (hxy : x < y) :
+    x / y < 1 ∧ (x + y) / 2 < y ∧ 1 / x * x = 1 ∧ 0 < x * y + x ^ 2 ∧ 2 * x * y ≤ x ^ 2 + y ^ 2 ∧
+      ¬∀ z : ℝ, z ≤ x := by
+  have hy : 0 < y := by linarith
+  refine ⟨?_, by linarith, by field_simp, by positivity, by nlinarith [sq_nonneg (x - y)], ?_⟩
+  · field_simp
+    simpa using hxy
+  · push Not
+    exact ⟨y, hxy⟩
+run_cmd Elab.Command.liftCoreM <| assertAllowed ``usesAutomation
+
+@[page lemma] theorem usesFiniteMaximum (s : Finset ℕ) (hs : s.Nonempty) (f : ℕ → ℝ) :
+    ∃ M, ∃ m, ∀ i ∈ s, f i ≤ M ∧ i ≤ m :=
+  ⟨s.sup' hs f, s.max' hs, fun i hi => ⟨s.le_sup' f hi, s.le_max' i hi⟩⟩
+run_cmd Elab.Command.liftCoreM <| assertAllowed ``usesFiniteMaximum
+
+-- `Real.normedField` lives under `Mathlib.Analysis`, but is only the route to the product here.
+@[page lemma] theorem usesInstance (x y : ℝ) :
+    @HMul.hMul ℝ ℝ ℝ (@instHMul ℝ Real.normedField.toField.toMul) x y = y * x := mul_comm x y
+run_cmd Elab.Command.liftCoreM do
+  let some info := (← getEnv).find? ``usesInstance | throwError "no usesInstance"
+  unless info.type.getUsedConstants.contains ``Real.normedField do
+    throwError "usesInstance no longer contains `Real.normedField`"
+  assertAllowed ``usesInstance
+
+-- A name that mathlib has dropped or moved would silently stop being refused.
+run_cmd do
+  let env ← getEnv
+  for c in forbiddenConstants do
+    unless env.contains c do throwError "forbidden constant `{c}` does not exist"
+  for tree in [`Mathlib.Analysis, `Mathlib.MeasureTheory, `Mathlib.Order.Filter, `Mathlib.Topology] do
+    unless forbiddenModules.contains tree do throwError "`{tree}` is not forbidden"
 
 end MathMap.Fixture
