@@ -1,4 +1,77 @@
 {
-  "sourceHash": "40512264a2a7a9d1af9f473d58f63905d95fe1d1dbb657ae0ba7f7cb32de0a4f",
-  "pages": []
+  "sourceHash": "e7f143ec578e742084edca9fba56b05fd5c27d7b039caeac26ec528ed0609bb7",
+  "pages": [
+    {
+      "file": "MathMap/Bounds.lean",
+      "kind": "definition",
+      "line": 12,
+      "mathlibUses": [],
+      "name": "IsSup",
+      "proofDeps": [],
+      "source": "/-- `s` is the supremum of `S`: an upper bound of `S` that is at most every upper bound of `S`. -/\n@[page definition] def IsSup (S : Set ℝ) (s : ℝ) : Prop :=\n  IsUpperBound S s ∧ ∀ b, IsUpperBound S b → s ≤ b",
+      "statement": "Set ℝ → ℝ → Prop",
+      "statementDeps": [
+        "IsUpperBound"
+      ]
+    },
+    {
+      "file": "MathMap/Bounds.lean",
+      "kind": "definition",
+      "line": 8,
+      "mathlibUses": [],
+      "name": "IsUpperBound",
+      "proofDeps": [],
+      "source": "/-- `b` is an upper bound of `S`: no element of `S` is larger than `b`. -/\n@[page definition] def IsUpperBound (S : Set ℝ) (b : ℝ) : Prop :=\n  ∀ x ∈ S, x ≤ b",
+      "statement": "Set ℝ → ℝ → Prop",
+      "statementDeps": []
+    },
+    {
+      "file": "MathMap/Start.lean",
+      "kind": "start",
+      "line": 13,
+      "mathlibUses": [
+        "And.left",
+        "And.right",
+        "Real.exists_isLUB"
+      ],
+      "name": "lub_property",
+      "proofDeps": [],
+      "source": "/-- Every nonempty set of real numbers that has an upper bound has a supremum. -/\n@[page start] theorem lub_property {S : Set ℝ} (hne : S.Nonempty)\n    (hbdd : ∃ b, IsUpperBound S b) : ∃ s, IsSup S s := by\n  obtain ⟨b, hb⟩ := hbdd\n  obtain ⟨s, hs⟩ := Real.exists_isLUB hne ⟨b, fun x hx => hb x hx⟩\n  exact ⟨s, fun x hx => hs.1 hx, fun c hc => hs.2 fun x hx => hc x hx⟩",
+      "statement": "∀ {S : Set ℝ}, S.Nonempty → (∃ b, IsUpperBound S b) → ∃ s, IsSup S s",
+      "statementDeps": [
+        "IsSup",
+        "IsUpperBound"
+      ]
+    },
+    {
+      "file": "MathMap/Start.lean",
+      "kind": "start",
+      "line": 8,
+      "mathlibUses": [],
+      "name": "real_ordered_field",
+      "proofDeps": [],
+      "source": "/-- The real numbers are a linearly ordered field. The field operations and the linear order are\npart of mathlib's `ℝ`; the statement says that they are compatible. -/\n@[page start] theorem real_ordered_field : IsStrictOrderedRing ℝ :=\n  inferInstance",
+      "statement": "IsStrictOrderedRing ℝ",
+      "statementDeps": []
+    },
+    {
+      "file": "MathMap/Bounds.lean",
+      "kind": "lemma",
+      "line": 16,
+      "mathlibUses": [
+        "And.left",
+        "And.right",
+        "le_antisymm"
+      ],
+      "name": "sup_unique",
+      "proofDeps": [
+        "IsUpperBound"
+      ],
+      "source": "/-- A set has at most one supremum. -/\n@[page lemma] theorem sup_unique {S : Set ℝ} {s t : ℝ} (hs : IsSup S s) (ht : IsSup S t) :\n    s = t := by\n  have s_upper : IsUpperBound S s := hs.1\n  have t_upper : IsUpperBound S t := ht.1\n  have s_le_t : s ≤ t := hs.2 t t_upper\n  have t_le_s : t ≤ s := ht.2 s s_upper\n  exact le_antisymm s_le_t t_le_s",
+      "statement": "∀ {S : Set ℝ} {s t : ℝ}, IsSup S s → IsSup S t → s = t",
+      "statementDeps": [
+        "IsSup"
+      ]
+    }
+  ]
 }
