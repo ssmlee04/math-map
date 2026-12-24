@@ -25,6 +25,13 @@ test('hash changes when a file is renamed', () => {
   expect(hashLeanSources(dir)).not.toBe(before)
 })
 
+test.each(['lean-toolchain', 'lakefile.toml', 'lake-manifest.json'])('hash changes when %s changes', (name) => {
+  writeFileSync(join(dir, name), 'old')
+  const before = hashLeanSources(dir)
+  writeFileSync(join(dir, name), 'new')
+  expect(hashLeanSources(dir)).not.toBe(before)
+})
+
 test('ignores .lake', () => {
   const before = hashLeanSources(dir)
   mkdirSync(join(dir, '.lake'))
