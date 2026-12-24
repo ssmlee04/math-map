@@ -1,0 +1,8 @@
+# The staleness hash is over raw bytes, so a CRLF checkout would make the export look stale.
+*.lean text eol=lf
+lean/lean-toolchain text eol=lf
+lean/lakefile.toml text eol=lf
+lean/lake-manifest.json text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.mjs text eol=lf

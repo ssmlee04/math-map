@@ -2,6 +2,9 @@
   "name": "site",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "next dev",
     "preview": "MATHMAP_DRAFTS=1 next dev -H 127.0.0.1",

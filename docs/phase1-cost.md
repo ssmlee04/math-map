@@ -6,10 +6,11 @@
 
 Terms used below:
 
+- **Lean**: a proof checker, that is, a program that verifies mathematical proofs written in its language.
 - **mathlib**: Lean's standard mathematics library.
 - **Dependencies** of a page: the pages its statement or proof uses. Its **dependents**: the pages that use it.
 - **Exporter**: the program that reads the dependencies out of the Lean proofs for the site.
-- **Lean lines**: the length of a page's formal statement and proof.
+- **Lean lines**: lines of the declaration as exported, including its doc comment.
 - **"Proved in mathlib" fallback**: a page keeps its readable proof but rests on the library's proof instead of our own step-by-step one.
 
 | Kind | Pages | Lean lines: total (average) | Prose words: total (average) | Failed builds |
