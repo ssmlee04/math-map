@@ -1,4 +1,5 @@
 import Mathlib.Basic.Real.Basic
+import Mathlib.Tactic.Linarith
 import MathMap.Page
 
 /-! Upper bounds and suprema of sets of real numbers. -/
@@ -21,5 +22,16 @@ namespace MathMap
   have s_le_t : s ≤ t := hs.2 t t_upper
   have t_le_s : t ≤ s := ht.2 s s_upper
   exact le_antisymm s_le_t t_le_s
+
+/-- A set has elements arbitrarily close to its supremum. -/
+@[page lemma] theorem sup_approx {S : Set ℝ} {s : ℝ} (hs : IsSup S s) :
+    ∀ ε > 0, ∃ x ∈ S, s - ε < x := by
+  intro ε ε_pos
+  by_contra none_larger
+  have smaller_upper : IsUpperBound S (s - ε) := by
+    intro x hx
+    exact le_of_not_gt fun x_larger => none_larger ⟨x, hx, x_larger⟩
+  have s_le : s ≤ s - ε := hs.2 (s - ε) smaller_upper
+  linarith
 
 end MathMap

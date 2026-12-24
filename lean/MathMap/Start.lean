@@ -26,4 +26,8 @@ namespace MathMap
   obtain ⟨s, hs⟩ := Real.exists_isLUB hne ⟨b, fun x hx => hb x hx⟩
   exact ⟨s, fun x hx => hs.1 hx, fun c hc => hs.2 fun x hx => hc x hx⟩
 
+/-- The Archimedean property: every real number is smaller than some natural number. -/
+@[page start] theorem archimedean : ∀ x : ℝ, ∃ n : ℕ, x < n :=
+  fun x => exists_nat_gt x
+
 end MathMap
