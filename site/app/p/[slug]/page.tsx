@@ -12,7 +12,7 @@ export function generateStaticParams() {
 
 export default async function PagePage({ params }: PageProps<"/p/[slug]">) {
   const { slug } = await params;
-  const { pages } = getSite();
+  const { pages, includeDrafts } = getSite();
   const page = pages.find((page) => page.slug === slug);
   if (!page) notFound();
 
@@ -58,7 +58,7 @@ export default async function PagePage({ params }: PageProps<"/p/[slug]">) {
       <PageList title="The proof uses" names={page.proofDeps} byName={byName} />
       <PageList title="Used by" names={page.usedBy} byName={byName} />
 
-      {process.env.MATHMAP_DRAFTS === "1" && page.mathlibUses.length > 0 && (
+      {includeDrafts && page.mathlibUses.length > 0 && (
         <>
           <h2>Mathlib facts used</h2>
           <ul>

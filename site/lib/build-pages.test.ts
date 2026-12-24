@@ -1,8 +1,9 @@
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, expect, test, vi } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 import { buildPages, getSite } from './build-pages'
+import { hashLeanSources } from './hash'
 import { loadProse } from './load'
 import type { ExportedPage, Graph, Prose } from './types'
 
@@ -220,4 +221,55 @@ test('reports both proof headings', () => {
 test('real content has no problems', () => {
   vi.stubEnv('MATHMAP_DRAFTS', '1')
   expect(getSite().pages).toHaveLength(19)
+})
+
+describe('getSite', () => {
+  let root: string
+
+  /** Writes a site with one lemma per entry, whose value is the page's `approved`. */
+  function writeSite(approved: Record<string, string>, sourceHash?: string) {
+    root = mkdtempSync(join(tmpdir(), 'mathmap-site-'))
+    for (const sub of ['data', 'content', 'lean']) mkdirSync(join(root, sub))
+    const pages = Object.keys(approved).map((name) => exported(name))
+    sourceHash ??= hashLeanSources(join(root, 'lean'))
+    writeFileSync(join(root, 'data', 'graph.json'), JSON.stringify({ sourceHash, pages }))
+    for (const [name, value] of Object.entries(approved)) {
+      writeFileSync(
+        join(root, 'content', `${name}.md`),
+        `---\nlean: ${name}\ntitle: T\narea: R\napproved: ${value}\n---\n## Statement\ns\n## Why it matters\nw\n## Proof\np\n`,
+      )
+    }
+  }
+
+  const names = () => getSite({ root }).pages.map((page) => page.name)
+
+  afterEach(() => rmSync(root, { recursive: true, force: true }))
+
+  test.each(['development', 'production'])('excludes drafts when the flag is unset (%s)', (env) => {
+    writeSite({ done: 'true', draft: 'false' })
+    vi.stubEnv('NODE_ENV', env)
+    vi.stubEnv('MATHMAP_DRAFTS', undefined)
+    expect(names()).toEqual(['done'])
+    expect(getSite({ root }).includeDrafts).toBe(false)
+  })
+
+  test('includes drafts in development when the flag is set', () => {
+    writeSite({ done: 'true', draft: 'false' })
+    vi.stubEnv('NODE_ENV', 'development')
+    vi.stubEnv('MATHMAP_DRAFTS', '1')
+    expect(names()).toEqual(['done', 'draft'])
+    expect(getSite({ root }).includeDrafts).toBe(true)
+  })
+
+  test('throws in production when the flag is set', () => {
+    writeSite({ done: 'true' })
+    vi.stubEnv('NODE_ENV', 'production')
+    vi.stubEnv('MATHMAP_DRAFTS', '1')
+    expect(names).toThrow(/drafts cannot be included in a production build/i)
+  })
+
+  test('throws one error listing every problem', () => {
+    writeSite({ a: 'maybe', b: 'perhaps' }, 'old')
+    expect(names).toThrow(/a\.md: .*"approved"[\s\S]*b\.md: .*"approved"[\s\S]*node scripts\/export\.mjs/)
+  })
 })

@@ -91,18 +91,25 @@ export function buildPages(
   return { pages, problems }
 }
 
-/** The pages of the real site. Throws if anything is wrong, so that a build cannot succeed. */
-export function getSite(): { pages: Page[] } {
-  // The working directory is site/ under Next; tools may also be run from the repo root.
+// The working directory is site/ under Next; tools may also be run from the repo root.
+function repoRoot(): string {
   const cwd = process.cwd()
-  const root = existsSync(join(cwd, 'site')) ? cwd : resolve(cwd, '..')
+  return existsSync(join(cwd, 'site')) ? cwd : resolve(cwd, '..')
+}
+
+/** The pages of the real site. Throws if anything is wrong, so that a build cannot succeed. */
+export function getSite({ root = repoRoot() }: { root?: string } = {}): { pages: Page[]; includeDrafts: boolean } {
+  const includeDrafts = process.env.MATHMAP_DRAFTS === '1'
+  if (includeDrafts && process.env.NODE_ENV === 'production') {
+    throw new Error('Drafts cannot be included in a production build. Unset MATHMAP_DRAFTS, or use `pnpm preview`.')
+  }
 
   const loaded = loadProse(join(root, 'content'))
   const built = buildPages(
     loadGraph(join(root, 'data', 'graph.json')),
     loaded.prose,
     {
-      includeDrafts: process.env.MATHMAP_DRAFTS === '1',
+      includeDrafts,
       currentHash: hashLeanSources(join(root, 'lean')),
     },
   )
@@ -112,5 +119,5 @@ export function getSite(): { pages: Page[] } {
     const list = problems.map(({ file, message }) => (file ? `${file}: ${message}` : message))
     throw new Error(`Math Map content has problems:\n- ${list.join('\n- ')}`)
   }
-  return { pages: built.pages }
+  return { pages: built.pages, includeDrafts }
 }
