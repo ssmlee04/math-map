@@ -5,7 +5,7 @@ area: Real numbers
 approved: false
 ---
 ## Statement
-Let $S$ be a set of real numbers. If $S$ is nonempty and has an [upper bound](page:IsUpperBound), then $S$ has a [supremum](page:IsSup): there is a real number $s$ that is a supremum of $S$.
+Let $S$ be a set of real numbers. If $S$ is nonempty and has an [upper bound](page:IsUpperBound), then there is a real number $s$ that is a [supremum](page:IsSup) of $S$.
 
 Both hypotheses are needed. If $S$ has no upper bound, it has no supremum, because a supremum is itself an upper bound. If $S$ is empty, every real number is an upper bound of $S$, and there is no smallest real number.
 

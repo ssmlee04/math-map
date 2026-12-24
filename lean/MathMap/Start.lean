@@ -1,3 +1,4 @@
+import Mathlib.Algebra.Field.IsField
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import MathMap.Bounds
 
@@ -5,10 +6,18 @@ import MathMap.Bounds
 
 namespace MathMap
 
-/-- The real numbers are a linearly ordered field. The field operations and the linear order are
-part of mathlib's `ℝ`; the statement says that they are compatible. -/
-@[page start] theorem real_ordered_field : IsStrictOrderedRing ℝ :=
-  inferInstance
+/-- The real numbers are a linearly ordered field: they are a field, `≤` is a linear order
+(reflexive, transitive, antisymmetric, total), and the order is compatible with the arithmetic. -/
+@[page start] theorem real_ordered_field :
+    IsField ℝ ∧
+    (∀ a : ℝ, a + -a = 0) ∧
+    (∀ a : ℝ, a ≤ a) ∧
+    (∀ a b c : ℝ, a ≤ b → b ≤ c → a ≤ c) ∧
+    (∀ a b : ℝ, a ≤ b → b ≤ a → a = b) ∧
+    (∀ a b : ℝ, a ≤ b ∨ b ≤ a) ∧
+    IsStrictOrderedRing ℝ :=
+  ⟨Field.toIsField ℝ, add_neg_cancel, le_refl, fun _ _ _ => le_trans, fun _ _ => le_antisymm,
+    le_total, inferInstance⟩
 
 /-- Every nonempty set of real numbers that has an upper bound has a supremum. -/
 @[page start] theorem lub_property {S : Set ℝ} (hne : S.Nonempty)

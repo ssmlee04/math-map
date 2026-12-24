@@ -1,5 +1,5 @@
 {
-  "sourceHash": "e7f143ec578e742084edca9fba56b05fd5c27d7b039caeac26ec528ed0609bb7",
+  "sourceHash": "d18ec6a25d2e110f55476cf22cccafa516983ec32e01ba0f609e1bc54c95cbe7",
   "pages": [
     {
       "file": "MathMap/Bounds.lean",
@@ -28,7 +28,7 @@
     {
       "file": "MathMap/Start.lean",
       "kind": "start",
-      "line": 13,
+      "line": 22,
       "mathlibUses": [
         "And.left",
         "And.right",
@@ -46,12 +46,19 @@
     {
       "file": "MathMap/Start.lean",
       "kind": "start",
-      "line": 8,
-      "mathlibUses": [],
+      "line": 9,
+      "mathlibUses": [
+        "Field.toIsField",
+        "add_neg_cancel",
+        "le_antisymm",
+        "le_refl",
+        "le_total",
+        "le_trans"
+      ],
       "name": "real_ordered_field",
       "proofDeps": [],
-      "source": "/-- The real numbers are a linearly ordered field. The field operations and the linear order are\npart of mathlib's `ℝ`; the statement says that they are compatible. -/\n@[page start] theorem real_ordered_field : IsStrictOrderedRing ℝ :=\n  inferInstance",
-      "statement": "IsStrictOrderedRing ℝ",
+      "source": "/-- The real numbers are a linearly ordered field: they are a field, `≤` is a linear order\n(reflexive, transitive, antisymmetric, total), and the order is compatible with the arithmetic. -/\n@[page start] theorem real_ordered_field :\n    IsField ℝ ∧\n    (∀ a : ℝ, a + -a = 0) ∧\n    (∀ a : ℝ, a ≤ a) ∧\n    (∀ a b c : ℝ, a ≤ b → b ≤ c → a ≤ c) ∧\n    (∀ a b : ℝ, a ≤ b → b ≤ a → a = b) ∧\n    (∀ a b : ℝ, a ≤ b ∨ b ≤ a) ∧\n    IsStrictOrderedRing ℝ :=\n  ⟨Field.toIsField ℝ, add_neg_cancel, le_refl, fun _ _ _ => le_trans, fun _ _ => le_antisymm,\n    le_total, inferInstance⟩",
+      "statement": "IsField ℝ ∧\n  (∀ (a : ℝ), a + -a = 0) ∧\n    (∀ (a : ℝ), a ≤ a) ∧\n      (∀ (a b c : ℝ), a ≤ b → b ≤ c → a ≤ c) ∧\n        (∀ (a b : ℝ), a ≤ b → b ≤ a → a = b) ∧ (∀ (a b : ℝ), a ≤ b ∨ b ≤ a) ∧ IsStrictOrderedRing ℝ",
       "statementDeps": []
     },
     {

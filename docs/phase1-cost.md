@@ -8,10 +8,10 @@ One row per page.
 
 | # | Page | Lean lines | Prose words | Failed builds | What was hard |
 |---|---|---|---|---|---|
-| 1 | `real_ordered_field` | 4 | 424 | 0 | Choosing the statement: mathlib has no single proposition for "linearly ordered field", so the Lean statement covers only the compatibility of arithmetic and order; the prose has to say so. |
-| 2 | `IsUpperBound` | 3 | 192 | 0 | Nothing. |
+| 1 | `real_ordered_field` | 12 | 504 | 0 | Choosing the statement: mathlib has no single proposition for "linearly ordered field". The first version stated only the compatibility of arithmetic and order; review caught that this was weaker than the prose, and it became a list of seven claims. |
+| 2 | `IsUpperBound` | 3 | 212 | 0 | Nothing. |
 | 3 | `IsSup` | 3 | 219 | 0 | Nothing. |
-| 4 | `lub_property` | 6 | 292 | 0 | Translating between our definitions and mathlib's; short, because they unfold to the same thing. |
+| 4 | `lub_property` | 6 | 288 | 0 | Translating between our definitions and mathlib's; short, because they unfold to the same thing. |
 | 5 | `sup_unique` | 8 | 235 | 0 | Nothing. |
 
 Notes:
