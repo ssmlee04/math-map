@@ -17,6 +17,12 @@ One row per page.
 | 7 | `archimedean` | 3 | 270 | 0 | Nothing in Lean, which quotes mathlib. The prose has to say that this could be proved from page 4 and is assumed only for now. |
 | 8 | `abs_lt_iff` | 22 | 379 | 0 | Nothing difficult, but the longest Lean proof so far: two cases with two directions each. |
 | 9 | `abs_triangle` | 9 | 352 | 0 | Nothing. The Lean proof takes the comparison of a number with its absolute value from mathlib; the prose proves it. |
+| 10 | `ConvergesTo` | 4 | 261 | 0 | Nothing. |
+| 11 | `Converges` | 3 | 203 | 0 | Nothing. |
+| 12 | `limit_unique` | 26 | 437 | 0 | Small steps the prose could easily skip: that `L ≠ M` makes the distance positive, and that `a_n - L` and `L - a_n` have the same size. The second goes through page 8 in both prose and Lean. |
+| 13 | `inv_nat_converges` | 15 | 309 | 0 | Nothing difficult. Lean needs the passage from natural numbers to real numbers spelled out, which the prose does not mention. |
+| 14 | `SeqBounded` | 3 | 149 | 0 | Nothing. |
+| 15 | `convergent_bounded` | 27 | 396 | 0 | Bounding the finitely many early terms. The prose would normally say "take the largest"; both versions prove it by a short induction instead. |
 
 Notes:
 
@@ -25,3 +31,5 @@ Notes:
 - The first build took 44 seconds, with mathlib already downloaded in compiled form.
 - Pages 6–9 also compiled together on the first `lake build`, which took 30 seconds. They are still short, elementary arguments; the first proofs about limits (pages 12 and 13) will say more about the cost.
 - `linarith`, the tactic that does routine inequality steps, adds 27 to 43 internal lemma names to the "Mathlib facts used" list of pages 6, 8 and 9. The list is accurate but hides the few facts a reader would recognise.
+- Pages 10–15 also compiled together on the first `lake build`, which took 28 seconds. The proofs of pages 12 and 15 are the longest so far (26 and 27 lines). The length comes from following the prose step by step, not from difficulty with Lean.
+- The "Mathlib facts used" lists of pages 12, 13 and 15 have 68, 66 and 42 entries, again mostly internal lemmas of `linarith` and `ring`. None concerns limits, filters or metric spaces.

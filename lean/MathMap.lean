@@ -4,3 +4,4 @@ import MathMap.FixtureImport
 import MathMap.Bounds
 import MathMap.Start
 import MathMap.Abs
+import MathMap.Seq
