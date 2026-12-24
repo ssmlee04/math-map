@@ -1,0 +1,7 @@
+ignoredBuiltDependencies:
+  - sharp
+  - unrs-resolver
+# pnpm may run as an x64 binary while node is arm64; install native packages for both.
+supportedArchitectures:
+  os: [current]
+  cpu: [current, arm64]

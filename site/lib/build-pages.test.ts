@@ -1,0 +1,178 @@
+import { afterEach, expect, test, vi } from 'vitest'
+import { buildPages, getSite } from './build-pages'
+import type { ExportedPage, Graph, Prose } from './types'
+
+function exported(name: string, over: Partial<ExportedPage> = {}): ExportedPage {
+  return {
+    name,
+    kind: 'lemma',
+    statement: `Lean type of ${name}`,
+    source: `theorem ${name}`,
+    file: 'MathMap/A.lean',
+    line: 1,
+    statementDeps: [],
+    proofDeps: [],
+    mathlibUses: [],
+    ...over,
+  }
+}
+
+function prose(lean: string, over: Partial<Prose> = {}): Prose {
+  return {
+    lean,
+    slug: `slug-${lean}`,
+    file: `content/slug-${lean}.md`,
+    title: `Title of ${lean}`,
+    area: 'Area',
+    approved: true,
+    statement: 'Statement text',
+    why: 'Why text',
+    proof: 'Proof text',
+    ...over,
+  }
+}
+
+function graph(...pages: ExportedPage[]): Graph {
+  return { sourceHash: 'hash', pages }
+}
+
+const drafts = { includeDrafts: true, currentHash: 'hash' }
+const production = { includeDrafts: false, currentHash: 'hash' }
+
+afterEach(() => vi.unstubAllEnvs())
+
+test('joins graph and prose by lean name', () => {
+  const { pages, problems } = buildPages(graph(exported('a')), [prose('a')], production)
+  expect(problems).toEqual([])
+  expect(pages).toEqual([
+    {
+      name: 'a',
+      kind: 'lemma',
+      statement: 'Statement text',
+      source: 'theorem a',
+      file: 'MathMap/A.lean',
+      line: 1,
+      statementDeps: [],
+      proofDeps: [],
+      mathlibUses: [],
+      slug: 'slug-a',
+      title: 'Title of a',
+      area: 'Area',
+      approved: true,
+      why: 'Why text',
+      proof: 'Proof text',
+      usedBy: [],
+    },
+  ])
+})
+
+test('reports prose with unknown lean name', () => {
+  const { problems } = buildPages(graph(exported('a')), [prose('a'), prose('typo')], drafts)
+  expect(problems).toHaveLength(1)
+  expect(problems[0].file).toBe('content/slug-typo.md')
+  expect(problems[0].message).toContain('typo')
+})
+
+test('reports page with no prose', () => {
+  const { problems } = buildPages(graph(exported('lonely_page')), [], drafts)
+  expect(problems).toHaveLength(1)
+  expect(problems[0].message).toContain('lonely_page')
+})
+
+test('reports two prose files for one page', () => {
+  const second = prose('a', { slug: 'other', file: 'content/other.md' })
+  const { problems } = buildPages(graph(exported('a')), [prose('a'), second], drafts)
+  expect(problems).toHaveLength(1)
+  expect(problems[0].file).toBe('content/other.md')
+  expect(problems[0].message).toContain('content/slug-a.md')
+})
+
+test('reports duplicate slugs', () => {
+  const { problems } = buildPages(
+    graph(exported('a'), exported('b')),
+    [prose('a', { slug: 'same' }), prose('b', { slug: 'same' })],
+    drafts,
+  )
+  expect(problems).toHaveLength(1)
+  expect(problems[0].file).toBe('content/slug-b.md')
+  expect(problems[0].message).toContain('same')
+})
+
+test('reports stale export', () => {
+  const { problems } = buildPages(graph(exported('a')), [prose('a')], {
+    includeDrafts: true,
+    currentHash: 'changed',
+  })
+  expect(problems).toHaveLength(1)
+  expect(problems[0].message).toContain('node scripts/export.mjs')
+})
+
+test('drops unapproved pages when includeDrafts is false', () => {
+  const input = [prose('a'), prose('b', { approved: false })]
+  const g = graph(exported('a'), exported('b'))
+  expect(buildPages(g, input, production).pages.map((p) => p.name)).toEqual(['a'])
+  expect(buildPages(g, input, drafts).pages.map((p) => p.name)).toEqual(['a', 'b'])
+})
+
+test('reports approved page depending on unapproved page', () => {
+  const g = graph(
+    exported('uses_statement', { statementDeps: ['draft_dep'] }),
+    exported('uses_proof', { proofDeps: ['draft_dep'] }),
+    exported('draft_dep'),
+  )
+  const input = [prose('uses_statement'), prose('uses_proof'), prose('draft_dep', { approved: false })]
+
+  const { problems } = buildPages(g, input, production)
+  expect(problems).toHaveLength(2)
+  expect(problems[0].message).toContain('uses_statement')
+  expect(problems[0].message).toContain('draft_dep')
+  expect(problems[1].message).toContain('uses_proof')
+  expect(problems[1].message).toContain('draft_dep')
+
+  expect(buildPages(g, input, drafts).problems).toEqual([])
+})
+
+test('computes usedBy', () => {
+  const g = graph(
+    exported('base'),
+    exported('by_statement', { statementDeps: ['base'], proofDeps: ['base'] }),
+    exported('by_proof', { proofDeps: ['base'] }),
+    exported('draft', { proofDeps: ['base'] }),
+  )
+  const input = [prose('base'), prose('by_statement'), prose('by_proof'), prose('draft', { approved: false })]
+  const { pages } = buildPages(g, input, production)
+  expect(pages.find((p) => p.name === 'base')?.usedBy).toEqual(['by_statement', 'by_proof'])
+})
+
+test('reports missing Statement or Why section', () => {
+  const { problems } = buildPages(
+    graph(exported('a'), exported('b')),
+    [prose('a', { statement: '' }), prose('b', { why: '' })],
+    drafts,
+  )
+  expect(problems.map((p) => p.file)).toEqual(['content/slug-a.md', 'content/slug-b.md'])
+  expect(problems[0].message).toContain('## Statement')
+  expect(problems[1].message).toContain('## Why it matters')
+})
+
+test('reports missing Proof section on a non-definition', () => {
+  const kinds = ['lemma', 'theorem', 'start', 'definition'] as const
+  const { problems } = buildPages(
+    graph(...kinds.map((kind) => exported(kind, { kind }))),
+    kinds.map((kind) => prose(kind, { proof: undefined })),
+    drafts,
+  )
+  expect(problems.map((p) => p.file)).toEqual([
+    'content/slug-lemma.md',
+    'content/slug-theorem.md',
+    'content/slug-start.md',
+  ])
+  expect(problems[0].message).toContain('## Proof')
+  expect(problems[1].message).toContain('## Proof')
+  expect(problems[2].message).toContain('## Why we assume this')
+})
+
+test('real content has no problems', () => {
+  vi.stubEnv('MATHMAP_DRAFTS', '1')
+  expect(getSite().pages).toHaveLength(5)
+})

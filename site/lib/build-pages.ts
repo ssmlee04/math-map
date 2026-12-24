@@ -1,0 +1,108 @@
+import { existsSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { hashLeanSources } from './hash'
+import { loadGraph, loadProse } from './load'
+import type { ExportedPage, Graph, Page, Problem, Prose } from './types'
+
+function deps(page: ExportedPage): string[] {
+  return [...new Set([...page.statementDeps, ...page.proofDeps])]
+}
+
+export function buildPages(
+  graph: Graph,
+  prose: Prose[],
+  opts: { includeDrafts: boolean; currentHash: string },
+): { pages: Page[]; problems: Problem[] } {
+  const problems: Problem[] = []
+
+  if (opts.currentHash !== graph.sourceHash) {
+    problems.push({
+      message: 'data/graph.json is stale: the Lean sources changed after it was exported. Run `node scripts/export.mjs`.',
+    })
+  }
+
+  const exported = new Set(graph.pages.map((page) => page.name))
+  const proseByName = new Map<string, Prose>()
+  const fileBySlug = new Map<string, string>()
+  for (const entry of prose) {
+    const { file, slug, lean } = entry
+
+    const sameSlug = fileBySlug.get(slug)
+    if (sameSlug) problems.push({ file, message: `slug "${slug}" is already used by ${sameSlug}` })
+    fileBySlug.set(slug, file)
+
+    const samePage = proseByName.get(lean)
+    if (!exported.has(lean)) {
+      problems.push({ file, message: `no Lean page is named "${lean}"` })
+    } else if (samePage) {
+      problems.push({ file, message: `page "${lean}" already has prose in ${samePage.file}` })
+    } else {
+      proseByName.set(lean, entry)
+    }
+  }
+
+  const pages: Page[] = []
+  for (const page of graph.pages) {
+    const entry = proseByName.get(page.name)
+    if (!entry) {
+      problems.push({ message: `page "${page.name}" has no prose file in content/` })
+      continue
+    }
+
+    const { lean, file, ...text } = entry
+    const missing: string[] = []
+    if (!text.statement) missing.push('## Statement')
+    if (!text.why) missing.push('## Why it matters')
+    if (page.kind !== 'definition' && !text.proof) {
+      missing.push(page.kind === 'start' ? '## Why we assume this' : '## Proof')
+    }
+    for (const heading of missing) {
+      problems.push({ file, message: `page "${lean}" is missing the "${heading}" section` })
+    }
+
+    // `text` comes second on purpose: its `statement` replaces the Lean one.
+    if (opts.includeDrafts || text.approved) pages.push({ ...page, ...text, usedBy: [] })
+  }
+
+  if (!opts.includeDrafts) {
+    for (const page of pages) {
+      for (const dep of deps(page)) {
+        if (proseByName.get(dep)?.approved === false) {
+          problems.push({
+            file: proseByName.get(page.name)?.file,
+            message: `approved page "${page.name}" depends on unapproved page "${dep}"`,
+          })
+        }
+      }
+    }
+  }
+
+  const byName = new Map(pages.map((page) => [page.name, page]))
+  for (const page of pages) {
+    for (const dep of deps(page)) byName.get(dep)?.usedBy.push(page.name)
+  }
+
+  return { pages, problems }
+}
+
+/** The pages of the real site. Throws if anything is wrong, so that a build cannot succeed. */
+export function getSite(): { pages: Page[] } {
+  // The working directory is site/ under Next; tools may also be run from the repo root.
+  const cwd = process.cwd()
+  const root = existsSync(join(cwd, 'site')) ? cwd : resolve(cwd, '..')
+
+  const { pages, problems } = buildPages(
+    loadGraph(join(root, 'data', 'graph.json')),
+    loadProse(join(root, 'content')),
+    {
+      includeDrafts: process.env.MATHMAP_DRAFTS === '1',
+      currentHash: hashLeanSources(join(root, 'lean')),
+    },
+  )
+
+  if (problems.length > 0) {
+    const list = problems.map(({ file, message }) => (file ? `${file}: ${message}` : message))
+    throw new Error(`Math Map content has problems:\n- ${list.join('\n- ')}`)
+  }
+  return { pages }
+}
