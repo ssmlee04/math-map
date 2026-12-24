@@ -7,6 +7,12 @@ export function loadGraph(path: string): Graph {
   return JSON.parse(readFileSync(path, 'utf8'))
 }
 
+// gray-matter picks its engine from the word after the opening `---`, and evaluates `---js`.
+function refuseEngine(): never {
+  throw new Error('only YAML is allowed')
+}
+const ENGINES = { javascript: refuseEngine, json: refuseEngine, coffee: refuseEngine }
+
 const HEADINGS = ['Statement', 'Why it matters', 'Proof', 'Why we assume this']
 
 /** The text under each `## ` heading, and a message for everything that would otherwise be lost. */
@@ -35,8 +41,8 @@ export function loadProse(dir: string): { prose: Prose[]; problems: Problem[] } 
     const file = join(dir, name)
     let parsed
     try {
-      // Passing options turns off gray-matter's cache, which returns a broken file without error the second time.
-      parsed = matter(readFileSync(file, 'utf8'), {})
+      // Passing options also turns off gray-matter's cache, which returns a broken file without error the second time.
+      parsed = matter(readFileSync(file, 'utf8'), { engines: ENGINES })
     } catch (error) {
       problems.push({ file, message: `cannot read the front matter: ${(error as Error).message}` })
       continue

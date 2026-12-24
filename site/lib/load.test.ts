@@ -67,6 +67,28 @@ test('reports malformed front matter, every time it is loaded', () => {
   expectOneProblem(loadProse(dir), 'front matter')
 })
 
+for (const language of ['js', 'javascript']) {
+  test(`reports ${language} front matter without running it`, () => {
+    const marker = globalThis as { mathmapRan?: boolean }
+    delete marker.mathmapRan
+    const data = "{ lean: 'a', title: 'T', area: 'R', approved: true, ran: (globalThis.mathmapRan = true) }"
+    writeFileSync(join(dir, 'a.md'), `---${language}\n${data}\n---\n${body}`)
+    const result = loadProse(dir)
+    const ran = marker.mathmapRan
+    delete marker.mathmapRan
+    expect(ran).toBeUndefined()
+    expectOneProblem(result, 'front matter')
+    expect(result.prose).toEqual([])
+  })
+}
+
+test('reports json and coffee front matter', () => {
+  for (const language of ['json', 'coffee']) {
+    writeFileSync(join(dir, 'a.md'), `---${language}\n{"lean":"a","title":"T","area":"R","approved":true}\n---\n${body}`)
+    expectOneProblem(loadProse(dir), 'front matter')
+  }
+})
+
 for (const key of ['lean', 'title', 'area'] as const) {
   test(`reports a missing or non-string ${key}`, () => {
     expectOneProblem(load({ [key]: undefined }), `"${key}"`)
