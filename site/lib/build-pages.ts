@@ -97,18 +97,20 @@ export function getSite(): { pages: Page[] } {
   const cwd = process.cwd()
   const root = existsSync(join(cwd, 'site')) ? cwd : resolve(cwd, '..')
 
-  const { pages, problems } = buildPages(
+  const loaded = loadProse(join(root, 'content'))
+  const built = buildPages(
     loadGraph(join(root, 'data', 'graph.json')),
-    loadProse(join(root, 'content')),
+    loaded.prose,
     {
       includeDrafts: process.env.MATHMAP_DRAFTS === '1',
       currentHash: hashLeanSources(join(root, 'lean')),
     },
   )
+  const problems = [...loaded.problems, ...built.problems]
 
   if (problems.length > 0) {
     const list = problems.map(({ file, message }) => (file ? `${file}: ${message}` : message))
     throw new Error(`Math Map content has problems:\n- ${list.join('\n- ')}`)
   }
-  return { pages }
+  return { pages: built.pages }
 }

@@ -208,9 +208,9 @@ test('reports both proof headings', () => {
   const dir = mkdtempSync(join(tmpdir(), 'mathmap-prose-'))
   writeFileSync(
     join(dir, 'a.md'),
-    '---\nlean: a\n---\n## Statement\ns\n## Why it matters\nw\n## Proof\np\n## Why we assume this\nq\n',
+    '---\nlean: a\ntitle: T\narea: R\napproved: false\n---\n## Statement\ns\n## Why it matters\nw\n## Proof\np\n## Why we assume this\nq\n',
   )
-  const { problems } = buildPages(graph(exported('a')), loadProse(dir), drafts)
+  const { problems } = buildPages(graph(exported('a')), loadProse(dir).prose, drafts)
   rmSync(dir, { recursive: true, force: true })
   expect(problems).toHaveLength(1)
   expect(problems[0].file).toBe(join(dir, 'a.md'))
