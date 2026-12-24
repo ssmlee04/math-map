@@ -1,4 +1,5 @@
 export type Kind = 'definition' | 'lemma' | 'theorem' | 'start'
+export const KIND_LABEL: Record<Kind, string> = { definition: 'Definition', lemma: 'Lemma', theorem: 'Theorem', start: 'Starting point' }
 export interface ExportedPage { name: string; kind: Kind; statement: string; source: string; file: string; line: number; statementDeps: string[]; proofDeps: string[]; mathlibUses: string[] }
 export interface Graph { sourceHash: string; pages: ExportedPage[] }
 export type ProofHeading = 'Proof' | 'Why we assume this'

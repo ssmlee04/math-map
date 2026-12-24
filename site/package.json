@@ -4,17 +4,28 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "preview": "MATHMAP_DRAFTS=1 next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "vitest run"
   },
   "dependencies": {
     "gray-matter": "^4.0.3",
+    "katex": "^0.16.47",
     "next": "16.5.3",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "rehype-katex": "^7.0.1",
+    "rehype-stringify": "^10.0.1",
+    "remark-math": "^6.0.0",
+    "remark-parse": "^11.0.0",
+    "remark-rehype": "^11.1.2",
+    "unified": "^11.0.5",
+    "unist-util-visit": "^5.2.0"
   },
   "devDependencies": {
+    "@types/hast": "^3.0.5",
     "@types/node": "^25.9.13",
     "@types/react": "^19",
     "@types/react-dom": "^19",
