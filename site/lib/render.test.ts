@@ -35,6 +35,34 @@ describe('renderMarkdown', () => {
     expect(html).toContain('after')
   })
 
+  test.each([
+    ['[x](javascript:alert(1))'],
+    ['[x](JavaScript:alert(1))'],
+    ['[x](< javascript:alert(1)>)'],
+    ['[x](<\u0001javascript:alert(1)>)'],
+    ['[x](&#x09;javascript:alert(1))'],
+    ['[x](vbscript:a)'],
+    ['[x][j]\n\n[j]: javascript:alert(1)'],
+    ['<javascript:alert(1)>'],
+  ])('throws on javascript link, naming the file: %j', (md) => {
+    expect(() => render(md)).toThrow(/content\/a\.md.*not allowed/)
+  })
+
+  test('throws on data link', () => {
+    expect(() => render('[x](data:text/html,hi)')).toThrow(/content\/a\.md.*not allowed/)
+  })
+
+  test('allows https and mailto links', () => {
+    expect(render('[x](https://example.com)')).toContain('href="https://example.com"')
+    expect(render('[x](HTTP://example.com)')).toContain('href="HTTP://example.com"')
+    expect(render('[x](mailto:a@example.com)')).toContain('href="mailto:a@example.com"')
+    expect(render('[x](#step-1)')).toContain('href="#step-1"')
+  })
+
+  test('throws on image', () => {
+    expect(() => render('![x](https://example.com/a.png)')).toThrow(/content\/a\.md.*image/)
+  })
+
   test('leaves ordinary links alone', () => {
     expect(render('[x](https://example.com/a)')).toContain('href="https://example.com/a"')
   })

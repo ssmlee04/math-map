@@ -7,12 +7,18 @@ import remarkRehype from 'remark-rehype'
 import { unified } from 'unified'
 import { visit } from 'unist-util-visit'
 
-/** Turns `page:<name>` links into `/p/<slug>`. */
-function rehypePageLinks(slugByName: Map<string, string>) {
+// Besides `page:`. Anything else, such as `javascript:` or a relative path, is refused.
+const ALLOWED_LINK = /^(https?:|mailto:|#)/i
+
+/** Turns `page:<name>` links into `/p/<slug>`, and refuses images and other kinds of link. */
+function rehypeLinks(slugByName: Map<string, string>) {
   return (tree: Root) => {
     visit(tree, 'element', (node) => {
-      const { href } = node.properties
-      if (node.tagName !== 'a' || typeof href !== 'string' || !href.startsWith('page:')) return
+      if (node.tagName === 'img') throw new Error('images are not supported')
+      if (node.tagName !== 'a') return
+      const href = String(node.properties.href)
+      if (ALLOWED_LINK.test(href)) return
+      if (!href.startsWith('page:')) throw new Error(`link target "${href}" is not allowed`)
       const name = href.slice('page:'.length)
       const slug = slugByName.get(name)
       if (!slug) throw new Error(`link to unknown page "${name}"`)
@@ -33,7 +39,7 @@ export function renderMarkdown(md: string, ctx: { file: string; slugByName: Map<
       .use(remarkParse)
       .use(remarkMath)
       .use(remarkRehype)
-      .use(rehypePageLinks, ctx.slugByName)
+      .use(rehypeLinks, ctx.slugByName)
       // rehype-katex always sets throwOnError, but reports the error as a message and prints it in red.
       .use(rehypeKatex, { trust: refuseTrust })
       .use(rehypeStringify)

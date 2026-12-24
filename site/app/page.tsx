@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { getSite } from "@/lib/build-pages";
+import { readingOrder } from "@/lib/order";
 import { KIND_LABEL } from "@/lib/types";
 
 export default function Home() {
   const { pages } = getSite();
-  const areas = Map.groupBy(pages, (page) => page.area);
+  const areas = Map.groupBy(readingOrder(pages), (page) => page.area);
 
   return (
     <main>
