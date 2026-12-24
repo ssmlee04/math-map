@@ -16,3 +16,8 @@ rev = "v4.37.1"
 
 [[lean_lib]]
 name = "MathMap"
+
+[[lean_exe]]
+name = "export"
+root = "Main"
+supportInterpreter = true
