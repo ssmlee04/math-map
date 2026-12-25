@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getSite } from "@/lib/build-pages";
+import { goalsFor } from "@/lib/goals";
 import { renderMarkdown } from "@/lib/render";
 import { KIND_LABEL, type Page } from "@/lib/types";
 
@@ -18,6 +19,7 @@ export default async function PagePage({ params }: PageProps<"/p/[slug]">) {
 
   const byName = new Map(pages.map((page) => [page.name, page]));
   const slugByName = new Map(pages.map((page) => [page.name, page.slug]));
+  const goals = goalsFor(pages, page.name);
   const markdown = (md: string) => (
     <div dangerouslySetInnerHTML={{ __html: renderMarkdown(md, { file: `content/${slug}.md`, slugByName }) }} />
   );
@@ -57,6 +59,19 @@ export default async function PagePage({ params }: PageProps<"/p/[slug]">) {
       <PageList title="To read the statement you need" names={page.statementDeps} byName={byName} />
       <PageList title="The proof uses" names={page.proofDeps} byName={byName} />
       <PageList title="Used by" names={page.usedBy} byName={byName} />
+
+      {goals.length > 0 && (
+        <>
+          <h2>On the way to</h2>
+          <ul>
+            {goals.map((goal) => (
+              <li key={goal.slug}>
+                <Link href={`/goal/${goal.slug}`}>{goal.title}</Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
 
       {includeDrafts && page.mathlibUses.length > 0 && (
         <>
