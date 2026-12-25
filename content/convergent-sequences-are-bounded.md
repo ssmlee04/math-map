@@ -10,7 +10,7 @@ Every [convergent](page:Converges) sequence of real numbers is [bounded](page:Se
 The converse is false: the sequence $1, -1, 1, -1, \dots$ is bounded but does not converge.
 
 ## Why it matters
-The theorem gives a quick way to show that a sequence does not converge: show that it is not bounded. For instance, the sequence $a_n = n$ is not bounded, so it has no limit. The monotone convergence theorem goes in the opposite direction for one kind of sequence: an increasing sequence that is bounded above converges.
+The theorem gives a quick way to show that a sequence does not converge: show that it is not bounded. For instance, the sequence $a_n = n$ is not bounded, so it has no limit. When a sequence is known to converge, the theorem gives one number that bounds the size of all its terms, including the early ones, about which the definition of a limit says nothing.
 
 ## Proof
 Let $(a_n)$ be a convergent sequence. By [the definition of convergence](page:Converges), there is a real number $L$ such that $(a_n)$ [converges to](page:ConvergesTo) $L$. We bound the terms from some index $N$ on by using the limit, bound the finitely many terms before $N$ separately, and then combine the two bounds.

@@ -11,7 +11,7 @@ a_m \le a_n.
 $$
 
 ## Why it matters
-The definition of an increasing sequence compares neighbouring terms only. This lemma compares any two terms. The monotone convergence theorem uses it in this form: once one term is larger than some number, all later terms are larger than that number too.
+The definition of an increasing sequence compares neighbouring terms only. This lemma compares any two terms. In particular, once one term is larger than some number, all later terms are larger than that number too.
 
 ## Proof
 The idea is to go from $a_m$ to $a_n$ one step at a time. We use induction on the number of steps, that is, on the gap between the two indices.

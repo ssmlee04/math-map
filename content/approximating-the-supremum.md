@@ -13,7 +13,7 @@ $$
 Since $s$ is an upper bound of $S$, this $x$ also satisfies $x \le s$. So $S$ has elements as close to $s$ as we like, even when $s$ itself is not in $S$. The element $x$ may depend on $\varepsilon$.
 
 ## Why it matters
-The definition of supremum speaks about upper bounds; this lemma turns it into a statement about elements of $S$. The monotone convergence theorem uses it: when $s$ is the supremum of the terms of an increasing sequence, the lemma provides a term larger than $s - \varepsilon$, and every later term is then larger than $s - \varepsilon$ too.
+The definition of supremum speaks about upper bounds; this lemma turns it into a statement about elements of $S$. It lets us pick an actual element of $S$ within any given distance of the supremum, without knowing whether the supremum itself belongs to $S$.
 
 ## Proof
 Let $\varepsilon > 0$. We argue by contradiction: suppose that no $x \in S$ satisfies $s - \varepsilon < x$.

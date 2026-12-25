@@ -15,4 +15,4 @@ The same $M$ has to work for all terms at once. Since $|a_n| \le M$ means $-M \l
 For example, the sequence $a_n = (-1)^n$ is bounded, with $M = 1$. The sequence $a_n = n$ is not: for every real number $M$ there is a natural number larger than $M$.
 
 ## Why it matters
-Boundedness is the conclusion of the theorem that every convergent sequence is bounded. It is a weaker property than convergence: $(-1)^n$ is bounded but does not converge.
+Boundedness gives one number that controls the size of every term, so an estimate can use the same constant for all $n$. It does not say that the terms approach any particular number: $(-1)^n$ is bounded but does not converge.

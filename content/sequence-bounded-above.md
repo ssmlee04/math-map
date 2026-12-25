@@ -15,4 +15,4 @@ The same $M$ has to work for all terms at once. It does not have to be the best 
 The condition restricts the terms only from above. The sequence $a_n = -n$ is bounded above, with $M = 0$, although its terms go arbitrarily far below $0$. The sequence $a_n = n$ is not bounded above, because for every real number $M$ there is a natural number larger than $M$.
 
 ## Why it matters
-This is the second hypothesis of the monotone convergence theorem, next to the hypothesis that the sequence is increasing. It says that the set of terms of the sequence has an upper bound, which is what we need to know before we can speak of the supremum of that set.
+The condition says that the set of terms of the sequence has an upper bound, which is what we need to know before we can speak of the supremum of that set. Any bound will do, so a rough estimate of the terms is enough to check it.

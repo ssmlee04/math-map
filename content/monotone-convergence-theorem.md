@@ -12,9 +12,7 @@ Both hypotheses are needed. The sequence $a_n = n$ is increasing but not bounded
 ## Why it matters
 To prove convergence from the definition, we need to know the limit in advance. This theorem removes that need: it gives a limit from two properties of the terms themselves.
 
-It is the first theorem on this site that needs the completeness of the real numbers, that is, the least upper bound property. Over the rational numbers the statement is false. The decimal approximations $1, 1.4, 1.41, 1.414, \dots$ of $\sqrt{2}$ are rational, increasing and bounded above by $2$, but among the real numbers they converge to $\sqrt{2}$, which is not rational. A sequence has at most one limit, so no rational number is their limit.
-
-The theorem is also a step towards the Bolzano–Weierstrass theorem, which says that every bounded sequence of real numbers has a convergent subsequence.
+The proof needs the completeness of the real numbers, that is, the least upper bound property; over the rational numbers the statement is false. The decimal approximations $1, 1.4, 1.41, 1.414, \dots$ of $\sqrt{2}$ are rational, increasing and bounded above by $2$, but their only limit among the real numbers is $\sqrt{2}$, which is not rational.
 
 ## Proof
 Let $(a_n)$ be increasing and bounded above. We first use completeness to find a candidate $s$ for the limit, and then show that $(a_n)$ converges to $s$.

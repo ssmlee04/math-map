@@ -15,7 +15,7 @@ $$
 We do not need to assume $e > 0$. If $e \le 0$, both sides are false: the left side because $|x| \ge 0$, and the right side because $-e < x < e$ would give $-e < e$, that is, $e > 0$.
 
 ## Why it matters
-Convergence of a sequence is defined by an inequality of the form $|a_n - L| < \varepsilon$. This lemma lets us replace that inequality by two without absolute values, $-\varepsilon < a_n - L$ and $a_n - L < \varepsilon$. It also works in the other direction: to prove $|a_n - L| < \varepsilon$, we can prove the two inequalities separately.
+An inequality of the form $|x - y| < e$ says that $x$ and $y$ are at distance less than $e$. This lemma lets us replace that inequality by two without absolute values, $-e < x - y$ and $x - y < e$, which can be added to other inequalities and rearranged. It also works in the other direction: to prove $|x - y| < e$, we can prove the two inequalities separately.
 
 ## Proof
 The absolute value is defined by cases on the sign of $x$, so we treat the two cases separately. In each case we prove both directions.
