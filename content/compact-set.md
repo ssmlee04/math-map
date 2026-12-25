@@ -16,7 +16,7 @@ $$
 The definition does not ask whether $K$ has some open cover with finitely many members. Every set has one: the family whose only member is $\mathbb{R}$ is an open cover of any $K$, and it is already finite. A condition satisfied by all sets would tell us nothing about $K$. The definition asks instead that a finite selection be possible whichever open cover we are given, however small its sets are. So to prove that $K$ is compact we must start from an arbitrary open cover, while a single open cover without a finite subcover proves that $K$ is not compact.
 
 ### An example
-Every finite set $K = \{c_1, \dots, c_k\}$ is compact. Let $(U_i)_{i \in I}$ be an open cover of $K$. For each of the points $c_1, \dots, c_k$ choose one index $i$ with $c_j \in U_i$, and call it $i_j$. The finite set $s = \{i_1, \dots, i_k\}$ has the required property, because every point of $K$ is some $c_j$ and lies in $U_{i_j}$. If $K$ is empty, we take $s$ to be empty.
+Every finite set $K = \{c_1, \dots, c_k\}$ is compact. Let $(U_i)_{i \in I}$ be an open cover of $K$. For each $j = 1, \dots, k$ choose one index $i_j \in I$ with $c_j \in U_{i_j}$. The finite set $s = \{i_1, \dots, i_k\}$ has the required property, because every point of $K$ is some $c_j$ and lies in $U_{i_j}$. If $K$ is empty, we take $s$ to be empty.
 
 ### A non-example
 The interval $(0, 1) = \{x : 0 < x < 1\}$ is not compact. To show this, we give an open cover without a finite subcover. For each natural number $n$ let

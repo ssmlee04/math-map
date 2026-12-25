@@ -12,7 +12,7 @@ $$
 
 In words: around each of its points, the set contains all real numbers up to some positive distance. The number $\varepsilon$ may depend on $x$, and it may have to be very small for some points.
 
-For example, the set $U = \{x : x > 0\}$ is open. Given $x \in U$, take $\varepsilon = x$, which is positive. If $|y - x| < x$, then [$-x < y - x$](page:abs_lt_iff), so $y > 0$ and $y \in U$. The closer $x$ is to $0$, the smaller the $\varepsilon$ that this choice gives.
+For example, the set $U = \{x : x > 0\}$ is open. Given $x \in U$, take $\varepsilon = x$, which is positive. If $|y - x| < x$, then $-x < y - x$ by [the lemma on bounding an absolute value](page:abs_lt_iff), so $y > 0$ and $y \in U$. The closer $x$ is to $0$, the smaller the $\varepsilon$ that this choice gives.
 
 For a non-example, let $S = \{x : 0 \le x < 1\}$. The point $0$ belongs to $S$, but no $\varepsilon > 0$ works for it: the number $y = -\tfrac{\varepsilon}{2}$ satisfies $|y - 0| = \tfrac{\varepsilon}{2} < \varepsilon$, and it is negative, so $y \notin S$. Hence $S$ is not open. One point without a suitable $\varepsilon$ is enough to spoil the condition.
 

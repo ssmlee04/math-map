@@ -29,7 +29,7 @@ We write $a < b$ when $a \le b$ and $a \ne b$.
 - $0 < 1$.
 
 ## Why it matters
-These are the rules behind calculations with equations and inequalities between real numbers. A proof that adds two inequalities, multiplies one by a positive number, or concludes $a = b$ from $a \le b$ and $b \le a$ is using them. Such steps are too frequent to cite one by one, so proofs usually name the rule or simply do the algebra.
+These are the rules behind calculations with equations and inequalities between real numbers. A proof that adds two inequalities, multiplies one by a positive number, or concludes $a = b$ from $a \le b$ and $b \le a$ is using them. Such steps occur in almost every argument about real numbers.
 
 ## Why we assume this
 A chain of proofs has to begin somewhere, and we begin with the real numbers and their familiar arithmetic. It is possible to go lower: one can construct $\mathbb{R}$ from the rational numbers and prove each rule above. That construction is long, and an argument that uses the rules does not depend on its details.

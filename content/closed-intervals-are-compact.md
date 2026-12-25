@@ -18,7 +18,7 @@ The endpoints matter. The interval $\{x : 0 < x < 1\}$, which lacks them, is [no
 ## Why it matters
 A finite set is compact because we can select one member of the cover for each of its points. For an interval with $a < b$ this selection would be infinite, since the interval has infinitely many points. The theorem says that a finite selection is possible all the same. So if something is known only near each point of $[a, b]$, on an open set that depends on the point, then finitely many of these open sets already contain the whole interval between them.
 
-The theorem depends on the completeness of the real numbers, and its analogue for the rational numbers is false. For each natural number $n$, take the rational numbers $q$ with $|q - \sqrt{2}| > \tfrac{1}{n + 1}$. Since $\sqrt{2}$ is not rational, every rational number between $0$ and $2$ lies in one of these sets. But finitely many of them miss the rational numbers that are close enough to $\sqrt{2}$.
+The theorem depends on the completeness of the real numbers, and its analogue for the rational numbers is false. For each natural number $n$, let $V_n$ be the set of rational numbers $q$ with $|q - \sqrt{2}| > \tfrac{1}{n + 1}$. Each $V_n$ is open among the rational numbers, by the same argument as for real numbers. Since $\sqrt{2}$ is not rational, every rational number $q$ with $0 \le q \le 2$ lies in some $V_n$. But any finitely many of the $V_n$ miss the rational numbers that are close enough to $\sqrt{2}$, so no finite selection covers the rational numbers between $0$ and $2$.
 
 ## Proof
 Let $(U_i)_{i \in I}$ be an [open cover](page:IsOpenCover) of $[a, b]$. We have to find a finite set of indices whose sets cover $[a, b]$.

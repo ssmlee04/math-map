@@ -7,7 +7,7 @@ approved: false
 ## Statement
 Let $K$ be a [compact](page:IsCompactSet) set of real numbers. Then $K$ is [closed](page:IsClosedSet).
 
-The converse is false. The set $\mathbb{R}$ is closed, but it is not compact: the intervals $\{x : -(n + 1) < x < n + 1\}$, one for each natural number $n$, form an open cover of $\mathbb{R}$, and finitely many of them do not contain all real numbers.
+The converse is false. The set $\mathbb{R}$ is closed, but it is not compact: the intervals $\{x : -(n + 1) < x < n + 1\}$, one for each natural number $n$, form an open cover of $\mathbb{R}$, and no finite selection of them contains all real numbers: if $N$ is the largest index selected, the number $N + 1$ lies in none of the selected intervals.
 
 ## Why it matters
 A point outside a compact set $K$ is not only different from every point of $K$; it keeps some positive distance from all of them at once. Read the other way round: if there are points of $K$ as close as we like to a number $x$, then $x$ itself belongs to $K$. So a set that omits a number which its points come arbitrarily close to is not compact.
@@ -27,7 +27,7 @@ the set of all numbers whose distance from $x$ is larger than $\tfrac{1}{n + 1}$
 $$
 |y - x| \le |y - z| + |z - x|.
 $$
-Here $|y - z| = |z - y| < \varepsilon$, so
+Here $|y - z| = |z - y|$, because a number and its negative have the same absolute value, and $|z - y| < \varepsilon$, so
 $$
 |z - x| \ge |y - x| - |y - z| > |y - x| - \varepsilon = \tfrac{1}{n + 1}.
 $$

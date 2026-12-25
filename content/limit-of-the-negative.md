@@ -10,7 +10,7 @@ Let $(a_n)$ be a sequence of real numbers that [converges to](page:ConvergesTo) 
 For example, the sequence $a_n = \tfrac{n}{n + 1}$ converges to $1$, so the sequence $-\tfrac{n}{n + 1}$ converges to $-1$.
 
 ## Why it matters
-Changing the sign of every term changes the sign of the limit and nothing else. Changing signs also reverses inequalities: an upper bound becomes a lower bound, and terms that go up become terms that go down. So a statement about limits that involves inequalities in one direction can be carried over to the other direction, without repeating its proof.
+Changing the sign of every term changes the sign of the limit and nothing else. Changing signs also reverses inequalities: an upper bound becomes a lower bound, and terms that go up become terms that go down. So a statement about limits that involves inequalities in one direction can often be carried over to the other direction by applying it to the sequence of negatives, without repeating its proof.
 
 ## Proof
 Let $\varepsilon > 0$. We have to find an $N$ such that $|-a_n - (-L)| < \varepsilon$ for every $n \ge N$.
