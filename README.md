@@ -2,7 +2,12 @@
 
 A free website where anyone can learn mathematics by following dependencies. Every definition, lemma and theorem is a page. Each page shows what it depends on, so a learner starting from a goal can keep clicking down until they reach things they already know, or the bottom. The dependency map is extracted from proofs checked by [Lean](https://lean-lang.org), a program that verifies mathematical proofs; it is never typed by hand.
 
-**Status:** phase 1 is a draft of 19 pages, from the starting points for the real numbers to the monotone convergence theorem. None is approved, so nothing is published yet.
+**Status:** 40 draft pages, from the starting points for the real numbers to two goals, the Bolzano–Weierstrass theorem and the Heine–Borel theorem. None is approved, so nothing is published yet.
+
+## Goals and known pages
+
+- A page with `goal: true` in its header is a goal. It has a goal page, `/goal/<slug>`, with a map (a diagram of the goal's dependencies, each page above the pages it depends on) and a reading list: the goal and every page beneath it, each listed after the pages it depends on. The home page lists the goals, and each page lists the goals it is on the way to.
+- A reader can mark a page as known. The marks are kept in the browser's storage; there is no account. Goal pages then show how many pages are left, which page comes next, and which are ready to learn (everything they directly depend on is marked), and the map marks known and ready pages.
 
 ## Layout
 
@@ -11,7 +16,7 @@ A free website where anyone can learn mathematics by following dependencies. Eve
 - `data/`: `graph.json`, the committed export that the site reads.
 - `site/`: the Next.js site.
 - `scripts/`: the export script.
-- `docs/`: the design, the plan and the phase 1 cost log.
+- `docs/`: the design, the plans and the cost logs.
 
 ## Add a page
 
@@ -32,8 +37,10 @@ You need [elan](https://github.com/leanprover/elan) (which installs Lean), Node 
    ## Proof
    ```
 
-   A starting point has `## Why we assume this` instead of `## Proof`; a definition has neither. Formulas are LaTeX between `$` signs. Link to another page with `[text](page:LeanName)`.
-3. Run `node scripts/export.mjs` from the repository root. It fails if a proof is incomplete or rests on an unproved axiom.
+   A starting point has `## Why we assume this` instead of `## Proof`; a definition has neither. Formulas are LaTeX between `$` signs. Add `goal: true` to the header to make the page a goal.
+
+   Link to another page with `[text](page:LeanName)`. The build fails if a page's prose never links to one of its dependencies, or if `## Proof` links to a page that the Lean declaration does not use.
+3. Run `node scripts/export.mjs` from the repository root. It fails if a proof is incomplete or rests on an unproved axiom, or if a module with pages is not imported in `lean/MathMap.lean`. It also fails if a page other than a starting point uses a forbidden library notion, such as mathlib's own limits, topology, suprema or monotone functions; the list is in `lean/MathMap/Guard.lean` and is not exhaustive. That file also fixes the list of starting points, so adding one means changing it.
 4. Run `pnpm preview` in `site/` and read the page.
 
 A page is published only when its file says `approved: true`, which is the owner's decision.
