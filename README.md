@@ -59,4 +59,4 @@ For any pull request touching `lean/` or `data/`, run `node scripts/export.mjs` 
 
 ## Licence
 
-Licence: to be decided.
+The mathematical prose in `content/`, and the pages rendered from it, are licensed under CC BY 4.0; see [`LICENSE-CONTENT.md`](LICENSE-CONTENT.md). The Lean sources, the scripts and the site code are under the MIT licence; see [`LICENSE`](LICENSE).

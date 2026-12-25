@@ -34,6 +34,14 @@ main {
   padding: 2rem 1.25rem 4rem;
 }
 
+footer {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 0 1.25rem 2rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
 h1,
 h2 {
   line-height: 1.25;
