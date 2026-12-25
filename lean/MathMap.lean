@@ -6,3 +6,5 @@ import MathMap.Bounds
 import MathMap.Abs
 import MathMap.Seq
 import MathMap.Monotone
+import MathMap.Subseq
+import MathMap.Decreasing

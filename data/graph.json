@@ -1,5 +1,5 @@
 {
-  "sourceHash": "41c7bad58e0a80b3682294f1287d87e7a0063c13385a09ef386c5cb9e66e6063",
+  "sourceHash": "9515b7273a03a752643d61cc509dacf1391555f54c822280dae3d6c41570e546",
   "pages": [
     {
       "file": "MathMap/Monotone.lean",
@@ -10,6 +10,18 @@
       "order": 17,
       "proofDeps": [],
       "source": "/-- The sequence `a` is bounded above: one number `M` is at least every term. -/\n@[page definition] def BoundedAboveSeq (a : ℕ → ℝ) : Prop :=\n  ∃ M, ∀ n, a n ≤ M",
+      "statement": "(ℕ → ℝ) → Prop",
+      "statementDeps": []
+    },
+    {
+      "file": "MathMap/Decreasing.lean",
+      "kind": "definition",
+      "line": 16,
+      "mathlibUses": [],
+      "name": "BoundedBelowSeq",
+      "order": 23,
+      "proofDeps": [],
+      "source": "/-- The sequence `a` is bounded below: one number `m` is at most every term. -/\n@[page definition] def BoundedBelowSeq (a : ℕ → ℝ) : Prop :=\n  ∃ m, ∀ n, m ≤ a n",
       "statement": "(ℕ → ℝ) → Prop",
       "statementDeps": []
     },
@@ -40,6 +52,18 @@
       "statementDeps": []
     },
     {
+      "file": "MathMap/Decreasing.lean",
+      "kind": "definition",
+      "line": 12,
+      "mathlibUses": [],
+      "name": "Decreasing",
+      "order": 22,
+      "proofDeps": [],
+      "source": "/-- The sequence `a` is decreasing: no term is smaller than the next one. -/\n@[page definition] def Decreasing (a : ℕ → ℝ) : Prop :=\n  ∀ n, a (n + 1) ≤ a n",
+      "statement": "(ℕ → ℝ) → Prop",
+      "statementDeps": []
+    },
+    {
       "file": "MathMap/Monotone.lean",
       "kind": "definition",
       "line": 13,
@@ -50,6 +74,20 @@
       "source": "/-- The sequence `a` is increasing: no term is larger than the next one. -/\n@[page definition] def Increasing (a : ℕ → ℝ) : Prop :=\n  ∀ n, a n ≤ a (n + 1)",
       "statement": "(ℕ → ℝ) → Prop",
       "statementDeps": []
+    },
+    {
+      "file": "MathMap/Subseq.lean",
+      "kind": "definition",
+      "line": 14,
+      "mathlibUses": [],
+      "name": "IsSubseq",
+      "order": 20,
+      "proofDeps": [],
+      "source": "/-- The sequence `b` is a subsequence of `a`: its terms are terms of `a`, taken at strictly\nincreasing indices. -/\n@[page definition] def IsSubseq (b a : ℕ → ℝ) : Prop :=\n  ∃ f : ℕ → ℕ, StrictIndex f ∧ ∀ n, b n = a (f n)",
+      "statement": "(ℕ → ℝ) → (ℕ → ℝ) → Prop",
+      "statementDeps": [
+        "StrictIndex"
+      ]
     },
     {
       "file": "MathMap/Bounds.lean",
@@ -87,6 +125,18 @@
       "proofDeps": [],
       "source": "/-- The sequence `a` is bounded: one number `M` bounds the absolute value of every term. -/\n@[page definition] def SeqBounded (a : ℕ → ℝ) : Prop :=\n  ∃ M, ∀ n, |a n| ≤ M",
       "statement": "(ℕ → ℝ) → Prop",
+      "statementDeps": []
+    },
+    {
+      "file": "MathMap/Subseq.lean",
+      "kind": "definition",
+      "line": 9,
+      "mathlibUses": [],
+      "name": "StrictIndex",
+      "order": 19,
+      "proofDeps": [],
+      "source": "/-- The function `f` on the natural numbers is strictly increasing: each value is smaller than\nthe next one. -/\n@[page definition] def StrictIndex (f : ℕ → ℕ) : Prop :=\n  ∀ n, f n < f (n + 1)",
+      "statement": "(ℕ → ℕ) → Prop",
       "statementDeps": []
     },
     {
@@ -222,6 +272,57 @@
       "statementDeps": []
     },
     {
+      "file": "MathMap/Decreasing.lean",
+      "kind": "lemma",
+      "line": 20,
+      "mathlibUses": [
+        "Eq.symm",
+        "Mathlib.Meta.NormNum.IsInt.of_raw",
+        "Mathlib.Meta.NormNum.IsInt.to_isNat",
+        "Mathlib.Meta.NormNum.IsInt.to_raw_eq",
+        "Mathlib.Meta.NormNum.IsNat.of_raw",
+        "Mathlib.Meta.NormNum.IsNat.to_isInt",
+        "Mathlib.Meta.NormNum.IsNat.to_raw_eq",
+        "Mathlib.Meta.NormNum.isInt_add",
+        "Mathlib.Meta.NormNum.isInt_neg",
+        "Mathlib.Meta.NormNum.isNat_ofNat",
+        "Mathlib.Tactic.Linarith.add_lt_of_neg_of_le",
+        "Mathlib.Tactic.Linarith.lt_irrefl",
+        "Mathlib.Tactic.Linarith.sub_neg_of_lt",
+        "Mathlib.Tactic.Linarith.sub_nonpos_of_le",
+        "Mathlib.Tactic.Ring.Common.add_congr",
+        "Mathlib.Tactic.Ring.Common.add_overlap_pf_zero",
+        "Mathlib.Tactic.Ring.Common.add_pf_add_lt",
+        "Mathlib.Tactic.Ring.Common.add_pf_add_overlap_zero",
+        "Mathlib.Tactic.Ring.Common.add_pf_zero_add",
+        "Mathlib.Tactic.Ring.Common.atom_pf",
+        "Mathlib.Tactic.Ring.Common.neg_add",
+        "Mathlib.Tactic.Ring.Common.neg_congr",
+        "Mathlib.Tactic.Ring.Common.neg_mul",
+        "Mathlib.Tactic.Ring.Common.neg_zero",
+        "Mathlib.Tactic.Ring.Common.sub_congr",
+        "Mathlib.Tactic.Ring.Common.sub_pf",
+        "Mathlib.Tactic.Ring.cast_zero",
+        "Mathlib.Tactic.Ring.of_eq",
+        "Nat.cast_zero",
+        "congrArg",
+        "le_abs_self",
+        "le_of_not_gt",
+        "le_trans",
+        "neg_abs_le"
+      ],
+      "name": "bounded_above_below",
+      "order": 24,
+      "proofDeps": [],
+      "source": "/-- A bounded sequence is bounded above and bounded below. -/\n@[page lemma] theorem bounded_above_below {a : ℕ → ℝ} (a_bdd : SeqBounded a) :\n    BoundedAboveSeq a ∧ BoundedBelowSeq a := by\n  obtain ⟨M, abs_le_M⟩ := a_bdd\n  have above : BoundedAboveSeq a :=\n    ⟨M, fun n => le_trans (le_abs_self (a n)) (abs_le_M n)⟩\n  have below : BoundedBelowSeq a := by\n    refine ⟨-M, fun n => ?_⟩\n    have neg_M_le : -M ≤ -|a n| := by linarith [abs_le_M n]\n    exact le_trans neg_M_le (neg_abs_le (a n))\n  exact ⟨above, below⟩",
+      "statement": "∀ {a : ℕ → ℝ}, SeqBounded a → BoundedAboveSeq a ∧ BoundedBelowSeq a",
+      "statementDeps": [
+        "BoundedAboveSeq",
+        "BoundedBelowSeq",
+        "SeqBounded"
+      ]
+    },
+    {
       "file": "MathMap/Seq.lean",
       "kind": "theorem",
       "line": 67,
@@ -280,6 +381,56 @@
       "statementDeps": [
         "Converges",
         "SeqBounded"
+      ]
+    },
+    {
+      "file": "MathMap/Decreasing.lean",
+      "kind": "lemma",
+      "line": 32,
+      "mathlibUses": [
+        "Eq.symm",
+        "Iff.mp",
+        "Iff.mpr",
+        "Mathlib.Meta.NormNum.IsInt.of_raw",
+        "Mathlib.Meta.NormNum.IsInt.to_isNat",
+        "Mathlib.Meta.NormNum.IsInt.to_raw_eq",
+        "Mathlib.Meta.NormNum.IsNat.of_raw",
+        "Mathlib.Meta.NormNum.IsNat.to_isInt",
+        "Mathlib.Meta.NormNum.IsNat.to_raw_eq",
+        "Mathlib.Meta.NormNum.isInt_add",
+        "Mathlib.Meta.NormNum.isInt_neg",
+        "Mathlib.Meta.NormNum.isNat_ofNat",
+        "Mathlib.Tactic.Linarith.add_lt_of_neg_of_le",
+        "Mathlib.Tactic.Linarith.lt_irrefl",
+        "Mathlib.Tactic.Linarith.sub_neg_of_lt",
+        "Mathlib.Tactic.Linarith.sub_nonpos_of_le",
+        "Mathlib.Tactic.Ring.Common.add_congr",
+        "Mathlib.Tactic.Ring.Common.add_overlap_pf_zero",
+        "Mathlib.Tactic.Ring.Common.add_pf_add_lt",
+        "Mathlib.Tactic.Ring.Common.add_pf_add_overlap_zero",
+        "Mathlib.Tactic.Ring.Common.add_pf_zero_add",
+        "Mathlib.Tactic.Ring.Common.atom_pf",
+        "Mathlib.Tactic.Ring.Common.neg_add",
+        "Mathlib.Tactic.Ring.Common.neg_congr",
+        "Mathlib.Tactic.Ring.Common.neg_mul",
+        "Mathlib.Tactic.Ring.Common.neg_zero",
+        "Mathlib.Tactic.Ring.Common.sub_congr",
+        "Mathlib.Tactic.Ring.Common.sub_pf",
+        "Mathlib.Tactic.Ring.cast_zero",
+        "Mathlib.Tactic.Ring.of_eq",
+        "Nat.cast_zero",
+        "congrArg",
+        "lt_of_not_ge"
+      ],
+      "name": "converges_neg",
+      "order": 25,
+      "proofDeps": [
+        "abs_lt_iff"
+      ],
+      "source": "/-- If a sequence converges to `L`, then its negative converges to `-L`. -/\n@[page lemma] theorem converges_neg {a : ℕ → ℝ} {L : ℝ} (hL : ConvergesTo a L) :\n    ConvergesTo (fun n => -a n) (-L) := by\n  intro ε ε_pos\n  obtain ⟨N, close_to_L⟩ := hL ε ε_pos\n  refine ⟨N, fun n n_ge => ?_⟩\n  obtain ⟨lower, upper⟩ := abs_lt_iff.mp (close_to_L n n_ge)\n  have neg_upper : -a n - -L < ε := by linarith\n  have neg_lower : -ε < -a n - -L := by linarith\n  exact abs_lt_iff.mpr ⟨neg_lower, neg_upper⟩",
+      "statement": "∀ {a : ℕ → ℝ} {L : ℝ}, ConvergesTo a L → ConvergesTo (fun n ↦ -a n) (-L)",
+      "statementDeps": [
+        "ConvergesTo"
       ]
     },
     {
@@ -552,6 +703,33 @@
       ]
     },
     {
+      "file": "MathMap/Decreasing.lean",
+      "kind": "theorem",
+      "line": 43,
+      "mathlibUses": [
+        "congrArg",
+        "funext",
+        "neg_le_neg",
+        "neg_neg"
+      ],
+      "name": "monotone_convergence_decreasing",
+      "order": 26,
+      "proofDeps": [
+        "BoundedAboveSeq",
+        "ConvergesTo",
+        "Increasing",
+        "converges_neg",
+        "monotone_convergence"
+      ],
+      "source": "/-- Every decreasing sequence that is bounded below converges. -/\n@[page theorem] theorem monotone_convergence_decreasing {a : ℕ → ℝ} (a_decr : Decreasing a)\n    (a_bdd : BoundedBelowSeq a) : Converges a := by\n  let b : ℕ → ℝ := fun n => -a n\n  have b_incr : Increasing b := fun n => neg_le_neg (a_decr n)\n  have b_bdd : BoundedAboveSeq b := by\n    obtain ⟨m, m_le⟩ := a_bdd\n    exact ⟨-m, fun n => neg_le_neg (m_le n)⟩\n  obtain ⟨L, b_to_L⟩ := monotone_convergence b_incr b_bdd\n  have neg_b_to : ConvergesTo (fun n => -b n) (-L) := converges_neg b_to_L\n  have neg_b_eq : (fun n => -b n) = a := funext fun n => neg_neg (a n)\n  rw [neg_b_eq] at neg_b_to\n  exact ⟨-L, neg_b_to⟩",
+      "statement": "∀ {a : ℕ → ℝ}, Decreasing a → BoundedBelowSeq a → Converges a",
+      "statementDeps": [
+        "BoundedBelowSeq",
+        "Converges",
+        "Decreasing"
+      ]
+    },
+    {
       "file": "MathMap/Start.lean",
       "kind": "start",
       "line": 9,
@@ -569,6 +747,25 @@
       "source": "/-- The real numbers are a linearly ordered field: they are a field, `≤` is a linear order\n(reflexive, transitive, antisymmetric, total), and the order is compatible with the arithmetic. -/\n@[page start] theorem real_ordered_field :\n    IsField ℝ ∧\n    (∀ a : ℝ, a + -a = 0) ∧\n    (∀ a : ℝ, a ≤ a) ∧\n    (∀ a b c : ℝ, a ≤ b → b ≤ c → a ≤ c) ∧\n    (∀ a b : ℝ, a ≤ b → b ≤ a → a = b) ∧\n    (∀ a b : ℝ, a ≤ b ∨ b ≤ a) ∧\n    IsStrictOrderedRing ℝ :=\n  ⟨Field.toIsField ℝ, add_neg_cancel, le_refl, fun _ _ _ => le_trans, fun _ _ => le_antisymm,\n    le_total, inferInstance⟩",
       "statement": "IsField ℝ ∧\n  (∀ (a : ℝ), a + -a = 0) ∧\n    (∀ (a : ℝ), a ≤ a) ∧\n      (∀ (a b c : ℝ), a ≤ b → b ≤ c → a ≤ c) ∧\n        (∀ (a b : ℝ), a ≤ b → b ≤ a → a = b) ∧ (∀ (a b : ℝ), a ≤ b ∨ b ≤ a) ∧ IsStrictOrderedRing ℝ",
       "statementDeps": []
+    },
+    {
+      "file": "MathMap/Subseq.lean",
+      "kind": "lemma",
+      "line": 19,
+      "mathlibUses": [
+        "congrArg"
+      ],
+      "name": "subseq_bounded",
+      "order": 21,
+      "proofDeps": [
+        "StrictIndex"
+      ],
+      "source": "/-- Every subsequence of a bounded sequence is bounded. -/\n@[page lemma] theorem subseq_bounded {a b : ℕ → ℝ} (a_bdd : SeqBounded a)\n    (b_sub : IsSubseq b a) : SeqBounded b := by\n  obtain ⟨M, terms_le_M⟩ := a_bdd\n  obtain ⟨f, _, b_eq⟩ := b_sub\n  refine ⟨M, fun n => ?_⟩\n  rw [b_eq n]\n  exact terms_le_M (f n)",
+      "statement": "∀ {a b : ℕ → ℝ}, SeqBounded a → IsSubseq b a → SeqBounded b",
+      "statementDeps": [
+        "IsSubseq",
+        "SeqBounded"
+      ]
     },
     {
       "file": "MathMap/Bounds.lean",
