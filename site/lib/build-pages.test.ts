@@ -247,7 +247,7 @@ test('real content has no problems', () => {
   for (const { slug, statement, why, proof = '' } of pages) {
     for (const md of [statement, why, proof]) renderMarkdown(md, { file: `content/${slug}.md`, slugByName })
   }
-})
+}, 30_000) // It renders every page.
 
 describe('getSite', () => {
   let root: string

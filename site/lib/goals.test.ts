@@ -63,7 +63,7 @@ test('toListItems keeps only what the reading list shows, with the dependencies 
     ({ name, slug: `${name}-slug`, title: name, kind: 'lemma', statementDeps, proofDeps, source: 'lean', proof: 'prose' }) as unknown as Page
 
   expect(toListItems([full('a', [], []), full('b', ['a', 'outside'], ['a'])])).toStrictEqual([
-    { name: 'a', slug: 'a-slug', title: 'a', kind: 'lemma', deps: [] },
-    { name: 'b', slug: 'b-slug', title: 'b', kind: 'lemma', deps: ['a'] },
+    { name: 'a', slug: 'a-slug', title: 'a', kind: 'lemma', deps: [], order: 0 },
+    { name: 'b', slug: 'b-slug', title: 'b', kind: 'lemma', deps: ['a'], order: 1 },
   ])
 })

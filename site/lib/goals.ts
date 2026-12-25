@@ -1,4 +1,4 @@
-import type { ListItem } from './known'
+import type { MapItem } from './layout'
 import { readingOrder } from './order'
 import type { Page } from './types'
 
@@ -24,11 +24,11 @@ export function goalsFor(pages: Page[], name: string): Page[] {
   return readingOrder(pages).filter((page) => page.goal && closure(pages, page.name).some((p) => p.name === name))
 }
 
-/** `list` cut down to what may be sent to a client component. */
-export function toListItems(list: Page[]): ListItem[] {
+/** `list`, which is in reading order, cut down to what may be sent to a client component. */
+export function toListItems(list: Page[]): MapItem[] {
   const names = new Set(list.map((page) => page.name))
-  return list.map(({ name, slug, title, kind, statementDeps, proofDeps }) => {
+  return list.map(({ name, slug, title, kind, statementDeps, proofDeps }, order) => {
     const deps = [...new Set([...statementDeps, ...proofDeps])].filter((dep) => names.has(dep))
-    return { name, slug, title, kind, deps }
+    return { name, slug, title, kind, deps, order }
   })
 }

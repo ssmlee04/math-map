@@ -25,11 +25,14 @@ export function readKnown(storage: Pick<Storage, 'getItem'> | undefined): Set<st
   return parse(readRaw(storage))
 }
 
-export function writeKnown(storage: Pick<Storage, 'setItem'> | undefined, known: ReadonlySet<string>): void {
+/** False if the marks could not be kept: storage is full or blocked. */
+export function writeKnown(storage: Pick<Storage, 'setItem'> | undefined, known: ReadonlySet<string>): boolean {
   try {
-    storage?.setItem(KEY, JSON.stringify([...known]))
+    if (!storage) return false
+    storage.setItem(KEY, JSON.stringify([...known]))
+    return true
   } catch {
-    // Full or blocked: the mark is not kept.
+    return false
   }
 }
 
@@ -47,6 +50,33 @@ export function changeKnown(
   return next
 }
 
+/**
+ * The marks as kept in `storage`. When a write fails they are held in memory instead, so that a
+ * mark still takes effect until the page is closed or reloaded.
+ */
+export function createStore(storage: Pick<Storage, 'getItem' | 'setItem'> | undefined) {
+  let unsaved: string | undefined
+  // useSyncExternalStore needs the same object back for as long as nothing has changed.
+  let cachedRaw: string | null = null
+  let cached = NONE
+
+  function read(): ReadonlySet<string> {
+    const raw = unsaved ?? readRaw(storage)
+    if (raw !== cachedRaw) {
+      cachedRaw = raw
+      cached = parse(raw)
+    }
+    return cached
+  }
+
+  function change(edit: { add?: string[]; remove?: string[] }, pageNames: string[]) {
+    const next = changeKnown(read(), edit, pageNames)
+    unsaved = writeKnown(storage, next) ? undefined : JSON.stringify([...next])
+  }
+
+  return { read, change }
+}
+
 // Some browsers throw on merely asking for localStorage when the reader has blocked it.
 function browserStorage(): Storage | undefined {
   try {
@@ -55,6 +85,12 @@ function browserStorage(): Storage | undefined {
     return undefined
   }
 }
+
+// Made on first use, in the browser.
+let store: ReturnType<typeof createStore> | undefined
+const browserStore = () => (store ??= createStore(browserStorage()))
+
+const snapshot = () => browserStore().read()
 
 const listeners = new Set<() => void>()
 
@@ -68,26 +104,12 @@ function subscribe(listener: () => void) {
   }
 }
 
-// useSyncExternalStore needs the same object back for as long as nothing has changed.
-let cachedRaw: string | null = null
-let cached = NONE
-
-function snapshot(): ReadonlySet<string> {
-  const raw = readRaw(browserStorage())
-  if (raw !== cachedRaw) {
-    cachedRaw = raw
-    cached = parse(raw)
-  }
-  return cached
-}
-
 /** The pages the reader has marked. Empty on the server and while hydrating. */
 export function useKnown() {
   const known = useSyncExternalStore(subscribe, snapshot, () => NONE)
 
   function change(edit: { add?: string[]; remove?: string[] }, pageNames: string[]) {
-    const storage = browserStorage()
-    writeKnown(storage, changeKnown(readKnown(storage), edit, pageNames))
+    browserStore().change(edit, pageNames)
     listeners.forEach((listener) => listener())
   }
 
@@ -100,7 +122,10 @@ export function useKnown() {
 
 const never = () => () => {}
 
-/** False on the server and while hydrating, so that controls appear only where they can work. */
+/**
+ * False on the server and while hydrating, so that controls appear only once there is JavaScript to
+ * act on them. Where the browser will not keep marks, they work but last only for the visit.
+ */
 export function useHydrated(): boolean {
   return useSyncExternalStore(never, () => true, () => false)
 }

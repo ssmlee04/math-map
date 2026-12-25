@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { changeKnown, readKnown, writeKnown } from './known-store'
+import { changeKnown, createStore, readKnown, writeKnown } from './known-store'
 
 function memory(initial?: string) {
   const values = new Map<string, string>()
@@ -56,4 +56,44 @@ test('changing a mark adds and removes names, and drops names that no page has',
   const next = changeKnown(before, { add: ['c'], remove: ['a'] }, ['a', 'b', 'c'])
   expect(next).toEqual(new Set(['b', 'c']))
   expect(before).toEqual(new Set(['a', 'b', 'gone']))
+})
+
+const PAGES = ['a', 'b', 'c']
+const full = () => {
+  throw new Error('QuotaExceededError')
+}
+
+test('a store keeps a mark for the session when the write fails', () => {
+  const storage = { getItem: () => '["a"]', setItem: full }
+  const store = createStore(storage)
+  store.change({ add: ['b'] }, PAGES)
+  expect(store.read()).toEqual(new Set(['a', 'b']))
+  store.change({ add: ['c'], remove: ['a'] }, PAGES)
+  expect(store.read()).toEqual(new Set(['b', 'c']))
+})
+
+test('a store works with no storage at all', () => {
+  const store = createStore(undefined)
+  expect(store.read()).toEqual(new Set())
+  store.change({ add: ['a'] }, PAGES)
+  expect(store.read()).toEqual(new Set(['a']))
+})
+
+test('a store goes back to storage once a write succeeds', () => {
+  const storage = memory()
+  const write = storage.setItem
+  storage.setItem = full
+  const store = createStore(storage)
+  store.change({ add: ['a'] }, PAGES)
+  storage.setItem = write
+  store.change({ add: ['b'] }, PAGES)
+  expect(readKnown(storage)).toEqual(new Set(['a', 'b']))
+  // As from another tab.
+  storage.values.set('mathmap.known.v1', '["c"]')
+  expect(store.read()).toEqual(new Set(['c']))
+})
+
+test('a store gives the same set back while nothing has changed', () => {
+  const store = createStore(memory('["a"]'))
+  expect(store.read()).toBe(store.read())
 })

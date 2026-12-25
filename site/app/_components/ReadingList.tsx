@@ -46,7 +46,7 @@ export function ReadingList({ items, pageNames }: { items: ListItem[]; pageNames
             {isReady(item, items, known) && <span className="state"> Ready to learn</span>}{" "}
             <button
               type="button"
-              aria-label={isKnown ? `Undo marking ${item.title} as known` : `Mark ${item.title} as known`}
+              aria-label={isKnown ? `Undo: ${item.title}` : `Mark as known: ${item.title}`}
               onClick={() => (isKnown ? unmark : mark)([item.name], pageNames)}
             >
               {isKnown ? "Undo" : "Mark as known"}

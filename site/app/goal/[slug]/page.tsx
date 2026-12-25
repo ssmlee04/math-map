@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { GoalMap } from "@/app/_components/GoalMap";
 import { GoalProgress } from "@/app/_components/GoalProgress";
 import { ReadingList } from "@/app/_components/ReadingList";
 import { getSite } from "@/lib/build-pages";
@@ -24,6 +25,7 @@ export default async function GoalPage({ params }: PageProps<"/goal/[slug]">) {
   const slugByName = new Map(pages.map((page) => [page.name, page.slug]));
   const statement = renderMarkdown(goal.statement, { file: `content/${slug}.md`, slugByName });
   const reading = closure(pages, goal.name);
+  const items = toListItems(reading);
 
   return (
     <main>
@@ -34,12 +36,15 @@ export default async function GoalPage({ params }: PageProps<"/goal/[slug]">) {
       {!goal.approved && <p className="draft">Draft: not approved</p>}
       <div dangerouslySetInnerHTML={{ __html: statement }} />
 
+      <h2>Map</h2>
+      <GoalMap title={goal.title} items={items} />
+
       <h2>Reading list</h2>
       <p>
         {pageCount(reading.length)}
         <GoalProgress names={reading.map((page) => page.name)} />
       </p>
-      <ReadingList items={toListItems(reading)} pageNames={pages.map((page) => page.name)} />
+      <ReadingList items={items} pageNames={pages.map((page) => page.name)} />
     </main>
   );
 }
