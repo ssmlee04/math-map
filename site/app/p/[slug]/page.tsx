@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { KnownButton } from "@/app/_components/KnownButton";
@@ -10,6 +11,13 @@ export const dynamicParams = false;
 
 export function generateStaticParams() {
   return getSite().pages.map((page) => ({ slug: page.slug }));
+}
+
+export async function generateMetadata({ params }: PageProps<"/p/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const page = getSite().pages.find((page) => page.slug === slug);
+  if (!page) notFound();
+  return { title: `${page.title} · Math Map`, description: `${KIND_LABEL[page.kind]} · ${page.area}` };
 }
 
 export default async function PagePage({ params }: PageProps<"/p/[slug]">) {

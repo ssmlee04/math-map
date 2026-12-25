@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { GoalMap } from "@/app/_components/GoalMap";
@@ -14,6 +15,13 @@ export function generateStaticParams() {
   return getSite()
     .pages.filter((page) => page.goal)
     .map((page) => ({ slug: page.slug }));
+}
+
+export async function generateMetadata({ params }: PageProps<"/goal/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const goal = getSite().pages.find((page) => page.goal && page.slug === slug);
+  if (!goal) notFound();
+  return { title: `${goal.title} · Math Map`, description: "Everything beneath this goal, in reading order." };
 }
 
 export default async function GoalPage({ params }: PageProps<"/goal/[slug]">) {
