@@ -1,5 +1,5 @@
 {
-  "sourceHash": "27284ba56ecc3335f3c830da7128397b8e6635d6b1627576ced99874c512695a",
+  "sourceHash": "6034ba4b355e04fc34d587472a91e0b81ee6abc87f1eeb1a76dbe81470b51654",
   "pages": [
     {
       "file": "MathMap/Monotone.lean",
@@ -340,7 +340,7 @@
     {
       "file": "MathMap/BolzanoWeierstrass.lean",
       "kind": "theorem",
-      "line": 58,
+      "line": 59,
       "mathlibUses": [],
       "name": "bolzano_weierstrass",
       "order": 28,
@@ -831,7 +831,7 @@
       "proofDeps": [
         "StrictIndex"
       ],
-      "source": "/-- Every sequence of real numbers has a subsequence that is increasing or decreasing. -/\n@[page theorem] theorem exists_monotone_subseq (a : ℕ → ℝ) :\n    ∃ b, IsSubseq b a ∧ (Increasing b ∨ Decreasing b) := by\n  let IsPeak : ℕ → Prop := fun n => ∀ m ≥ n, a m ≤ a n\n  by_cases peaks : ∀ M, ∃ n ≥ M, IsPeak n\n  · -- Case 1: there are peaks beyond every index.\n    choose g g_ge g_peak using peaks\n    -- `f 0 = g 0`, and `f (k + 1) = g (f k + 1)`.\n    let f : ℕ → ℕ := Nat.rec (g 0) (fun _ previous => g (previous + 1))\n    have f_strict : StrictIndex f := fun k => g_ge (f k + 1)\n    have f_peak : ∀ k, IsPeak (f k) := by\n      intro k\n      cases k with\n      | zero => exact g_peak 0\n      | succ k => exact g_peak (f k + 1)\n    have b_decr : Decreasing (fun k => a (f k)) :=\n      fun k => f_peak k (f (k + 1)) (f_strict k).le\n    exact ⟨fun k => a (f k), ⟨f, f_strict, fun _ => rfl⟩, Or.inr b_decr⟩\n  · -- Case 2: there are no peaks from some index `N` on.\n    push Not at peaks\n    obtain ⟨N, no_peak⟩ := peaks\n    have later_larger : ∀ n ≥ N, ∃ m, n < m ∧ a n < a m := by\n      intro n n_ge\n      have not_peak : ¬ ∀ m ≥ n, a m ≤ a n := no_peak n n_ge\n      push Not at not_peak\n      obtain ⟨m, m_ge, am_larger⟩ := not_peak\n      have m_ne : n ≠ m := by\n        intro n_eq\n        rw [n_eq] at am_larger\n        exact lt_irrefl (a m) am_larger\n      exact ⟨m, lt_of_le_of_ne m_ge m_ne, am_larger⟩\n    choose! h h_gt h_larger using later_larger\n    -- `f 0 = N`, and `f (k + 1) = h (f k)`.\n    let f : ℕ → ℕ := Nat.rec N (fun _ previous => h previous)\n    have f_ge : ∀ k, f k ≥ N := by\n      intro k\n      induction k with\n      | zero => exact le_refl N\n      | succ k ih => exact le_trans ih (h_gt (f k) ih).le\n    have f_strict : StrictIndex f := fun k => h_gt (f k) (f_ge k)\n    have b_incr : Increasing (fun k => a (f k)) :=\n      fun k => (h_larger (f k) (f_ge k)).le\n    exact ⟨fun k => a (f k), ⟨f, f_strict, fun _ => rfl⟩, Or.inl b_incr⟩",
+      "source": "/-- Every sequence of real numbers has a subsequence that is increasing or decreasing. -/\n@[page theorem] theorem exists_monotone_subseq (a : ℕ → ℝ) :\n    ∃ b, IsSubseq b a ∧ (Increasing b ∨ Decreasing b) := by\n  let IsPeak : ℕ → Prop := fun n => ∀ m ≥ n, a m ≤ a n\n  by_cases peaks : ∀ M, ∃ n ≥ M, IsPeak n\n  · -- Case 1: there are peaks beyond every index.\n    choose g g_ge g_peak using peaks\n    -- `f 0 = g 0`, and `f (k + 1) = g (f k + 1)`.\n    let f : ℕ → ℕ := Nat.rec (g 0) (fun _ previous => g (previous + 1))\n    have f_strict : StrictIndex f := fun k => g_ge (f k + 1)\n    have f_peak : ∀ k, IsPeak (f k) := by\n      intro k\n      cases k with\n      | zero => exact g_peak 0\n      | succ k => exact g_peak (f k + 1)\n    have b_decr : Decreasing (fun k => a (f k)) :=\n      fun k => f_peak k (f (k + 1)) (f_strict k).le\n    exact ⟨fun k => a (f k), ⟨f, f_strict, fun _ => rfl⟩, Or.inr b_decr⟩\n  · -- Case 2: there are no peaks from some index `N` on.\n    push Not at peaks\n    obtain ⟨N, no_peak⟩ := peaks\n    have later_larger : ∀ n ≥ N, ∃ m, n < m ∧ a n < a m := by\n      intro n n_ge\n      have not_peak : ¬ ∀ m ≥ n, a m ≤ a n := no_peak n n_ge\n      push Not at not_peak\n      obtain ⟨m, m_ge, am_larger⟩ := not_peak\n      have m_ne : n ≠ m := by\n        intro n_eq\n        rw [n_eq] at am_larger\n        exact lt_irrefl (a m) am_larger\n      exact ⟨m, lt_of_le_of_ne m_ge m_ne, am_larger⟩\n    -- `choose!` gives `h` for every `n`, unspecified below `N`; only its values at `n ≥ N` are used.\n    choose! h h_gt h_larger using later_larger\n    -- `f 0 = N`, and `f (k + 1) = h (f k)`.\n    let f : ℕ → ℕ := Nat.rec N (fun _ previous => h previous)\n    have f_ge : ∀ k, f k ≥ N := by\n      intro k\n      induction k with\n      | zero => exact le_refl N\n      | succ k ih => exact le_trans ih (h_gt (f k) ih).le\n    have f_strict : StrictIndex f := fun k => h_gt (f k) (f_ge k)\n    have b_incr : Increasing (fun k => a (f k)) :=\n      fun k => (h_larger (f k) (f_ge k)).le\n    exact ⟨fun k => a (f k), ⟨f, f_strict, fun _ => rfl⟩, Or.inl b_incr⟩",
       "statement": "∀ (a : ℕ → ℝ), ∃ b, IsSubseq b a ∧ (Increasing b ∨ Decreasing b)",
       "statementDeps": [
         "Decreasing",

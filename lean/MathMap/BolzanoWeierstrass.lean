@@ -42,6 +42,7 @@ namespace MathMap
         rw [n_eq] at am_larger
         exact lt_irrefl (a m) am_larger
       exact ⟨m, lt_of_le_of_ne m_ge m_ne, am_larger⟩
+    -- `choose!` gives `h` for every `n`, unspecified below `N`; only its values at `n ≥ N` are used.
     choose! h h_gt h_larger using later_larger
     -- `f 0 = N`, and `f (k + 1) = h (f k)`.
     let f : ℕ → ℕ := Nat.rec N (fun _ previous => h previous)
