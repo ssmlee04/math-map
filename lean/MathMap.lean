@@ -10,3 +10,4 @@ import MathMap.Subseq
 import MathMap.Decreasing
 import MathMap.BolzanoWeierstrass
 import MathMap.Topology
+import MathMap.HeineBorel

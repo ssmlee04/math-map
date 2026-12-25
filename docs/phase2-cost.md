@@ -22,9 +22,15 @@
 | 33 | `IsBoundedSet` | 3 | 253 | 0 | Nothing. |
 | 34 | `IsOpenCover` | 4 | 459 | 0 | Nothing in Lean. The examples in the prose are longer than the definition. |
 | 35 | `IsCompactSet` | 4 | 662 | 0 | Nothing in Lean. The prose carries the work: what a finite subcover is, why every open cover is asked for, and a full argument that `(0, 1)` is not compact. |
+| 36 | `closed_interval_compact` | 56 | 1073 | 0 | The longest proof on the site in both languages, but it compiled on the first attempt. The care goes into the plan. Stages 5 and 6 both need finitely many sets that reach beyond `s`, so one claim (everything from `a` up to `s + ε` is covered) is proved once, in Stage 4, and used twice. The point beyond `s` has to stay inside `[a, b]`, hence the minimum of `s + ε/2` and `b`. |
+| 37 | `compact_of_closed_subset` | 26 | 515 | 0 (1 failed check of the single file) | Removing the added set from the finite subcover. The failed check was here: a wrong argument to the library lemma `Finset.mem_filterMap`, which is about picking the original indices out of the enlarged index set. |
+| 38 | `compact_bounded` | 21 | 409 | 0 | Nothing. The finite set of indices may be empty, so the largest index needs a value for that case; prose and Lean take `0`. |
+| 39 | `compact_closed` | 48 | 648 | 0 | Nothing had to be tried twice, but it is long: that the sets `{y : 1/(n+1) < \|y - x\|}` are open is proved inside the page. |
+| 40 | `heine_borel` | 22 | 491 | 0 | Nothing, because pages 36–39 carry the work. The bound `M` can be negative when the set is empty, so the interval uses `max(M, 0)`. |
 
 Notes:
 
 - Pages 20–27 compiled together on the first `lake build`, which took 59 seconds, without warnings.
 - Pages 28 and 29 compiled together on the first attempt, without warnings: a check of the single file (47 seconds), then `lake build`. The first version of page 28 defined its recursion in a separate helper outside the page. It was then rewritten with the recursion inside the proof, so that the Lean text shown on the page is complete; that version also compiled on the first attempt.
 - Pages 30–35 compiled together on the first `lake build` (36 seconds), without warnings.
+- Pages 36–40 were checked together as a single file. The first check (27 seconds) failed with one error, on page 37; the second passed. The `lake build` after that passed on the first attempt (31 seconds), without warnings. No page needed a helper outside its own proof.
