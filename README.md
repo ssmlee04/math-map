@@ -57,6 +57,10 @@ Publication is controlled by `approved: true` in a prose header, and only a merg
 
 For any pull request touching `lean/` or `data/`, run `node scripts/export.mjs` and then `git diff --exit-code data/graph.json` on the merged result. The hosted build cannot run Lean and trusts that file.
 
+## Deploy
+
+The site deploys on Vercel (project `math-map`, root directory `site`, with files outside the root directory included) from pushes to `main`. It needs no environment variables. The build fails, and nothing is deployed, if the export is stale or a page breaks the content rules.
+
 ## Licence
 
 The mathematical prose in `content/`, and the pages rendered from it, are licensed under CC BY 4.0; see [`LICENSE-CONTENT.md`](LICENSE-CONTENT.md). The Lean sources, the scripts and the site code are under the MIT licence; see [`LICENSE`](LICENSE).
