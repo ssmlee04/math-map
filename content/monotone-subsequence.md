@@ -2,7 +2,7 @@
 lean: exists_monotone_subseq
 title: Every sequence has a monotone subsequence
 area: Sequences
-approved: false
+approved: true
 ---
 ## Statement
 Let $(a_n)$ be any sequence of real numbers. Then $(a_n)$ has a [subsequence](page:IsSubseq) that is [increasing](page:Increasing) or [decreasing](page:Decreasing).

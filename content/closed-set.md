@@ -2,7 +2,7 @@
 lean: IsClosedSet
 title: Closed set
 area: Topology of the real line
-approved: false
+approved: true
 ---
 ## Statement
 Let $F$ be a set of real numbers. Its **complement** $F^c$ is the set of all real numbers that do not belong to $F$. We say that $F$ is **closed** if its complement $F^c$ is [open](page:IsOpenSet).

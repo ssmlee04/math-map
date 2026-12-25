@@ -2,7 +2,7 @@
 lean: lub_property
 title: The least upper bound property
 area: Real numbers
-approved: false
+approved: true
 ---
 ## Statement
 Let $S$ be a set of real numbers. If $S$ is nonempty and has an [upper bound](page:IsUpperBound), then there is a real number $s$ that is a [supremum](page:IsSup) of $S$.

@@ -2,7 +2,7 @@
 lean: real_ordered_field
 title: The real numbers are an ordered field
 area: Real numbers
-approved: false
+approved: true
 ---
 ## Statement
 The set $\mathbb{R}$ of real numbers, with its addition, multiplication and order $\le$, is a linearly ordered field. This means three things.

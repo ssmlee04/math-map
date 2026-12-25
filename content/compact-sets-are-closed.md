@@ -2,7 +2,7 @@
 lean: compact_closed
 title: Compact sets are closed
 area: Topology of the real line
-approved: false
+approved: true
 ---
 ## Statement
 Let $K$ be a [compact](page:IsCompactSet) set of real numbers. Then $K$ is [closed](page:IsClosedSet).

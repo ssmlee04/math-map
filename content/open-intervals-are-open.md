@@ -2,7 +2,7 @@
 lean: open_interval_open
 title: Open intervals are open
 area: Topology of the real line
-approved: false
+approved: true
 ---
 ## Statement
 Let $a$ and $b$ be real numbers. Then the interval

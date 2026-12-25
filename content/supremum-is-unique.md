@@ -2,7 +2,7 @@
 lean: sup_unique
 title: The supremum is unique
 area: Real numbers
-approved: false
+approved: true
 ---
 ## Statement
 Let $S$ be a set of real numbers. If $s$ and $t$ are both [suprema](page:IsSup) of $S$, then $s = t$.

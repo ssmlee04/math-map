@@ -2,7 +2,7 @@
 lean: IsOpenSet
 title: Open set
 area: Topology of the real line
-approved: false
+approved: true
 ---
 ## Statement
 Let $U$ be a set of real numbers. We say that $U$ is **open** if for every $x \in U$ there is an $\varepsilon > 0$ such that, for every real number $y$,

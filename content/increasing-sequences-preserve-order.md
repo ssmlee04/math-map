@@ -2,7 +2,7 @@
 lean: increasing_le
 title: Increasing sequences preserve order
 area: Sequences
-approved: false
+approved: true
 ---
 ## Statement
 Let $(a_n)$ be an [increasing](page:Increasing) sequence of real numbers, and let $m$ and $n$ be natural numbers with $m \le n$. Then

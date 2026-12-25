@@ -2,7 +2,7 @@
 lean: StrictIndex
 title: Strictly increasing indices
 area: Sequences
-approved: false
+approved: true
 ---
 ## Statement
 Let $f$ be a function that assigns a natural number $f(n)$ to every natural number $n = 0, 1, 2, \dots$. We say that $f$ is **strictly increasing** if

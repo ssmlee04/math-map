@@ -2,7 +2,7 @@
 lean: inv_nat_converges
 title: The sequence 1/(n+1) converges to 0
 area: Sequences
-approved: false
+approved: true
 ---
 ## Statement
 The sequence with terms

@@ -2,7 +2,7 @@
 lean: IsCompactSet
 title: Compact set
 area: Topology of the real line
-approved: false
+approved: true
 ---
 ## Statement
 An [open cover](page:IsOpenCover) of a set $K$ is a family of open sets that together contain every point of $K$. The family may be infinite. Sometimes we do not need all of it: finitely many of its members may already contain every point of $K$ between them. Such a finite selection is called a **finite subcover**. Its sets must be members of the given family; we may not shrink them, enlarge them or bring in new ones.

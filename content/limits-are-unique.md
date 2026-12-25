@@ -2,7 +2,7 @@
 lean: limit_unique
 title: Limits are unique
 area: Sequences
-approved: false
+approved: true
 ---
 ## Statement
 Let $(a_n)$ be a sequence of real numbers. If $(a_n)$ [converges to](page:ConvergesTo) $L$ and also [converges to](page:ConvergesTo) $M$, then $L = M$.

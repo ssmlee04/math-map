@@ -2,7 +2,7 @@
 lean: sup_approx
 title: Approximating the supremum
 area: Real numbers
-approved: false
+approved: true
 ---
 ## Statement
 Let $S$ be a set of real numbers and let $s$ be a [supremum](page:IsSup) of $S$. Then for every $\varepsilon > 0$ there is an element $x \in S$ with

@@ -2,7 +2,7 @@
 lean: IsBoundedSet
 title: Bounded set
 area: Topology of the real line
-approved: false
+approved: true
 ---
 ## Statement
 Let $S$ be a set of real numbers. We say that $S$ is **bounded** if there is a real number $M$ such that

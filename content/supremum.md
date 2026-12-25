@@ -2,7 +2,7 @@
 lean: IsSup
 title: Supremum
 area: Real numbers
-approved: false
+approved: true
 ---
 ## Statement
 Let $S$ be a set of real numbers and let $s$ be a real number. We say that $s$ is a **supremum** of $S$, or a **least upper bound** of $S$, if both of the following hold:

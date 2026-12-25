@@ -2,7 +2,7 @@
 lean: BoundedAboveSeq
 title: Sequence bounded above
 area: Sequences
-approved: false
+approved: true
 ---
 ## Statement
 Let $(a_n)$ be a sequence of real numbers. We say that $(a_n)$ is **bounded above** if there is a real number $M$ such that

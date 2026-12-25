@@ -2,7 +2,7 @@
 lean: converges_neg
 title: The limit of the negative
 area: Sequences
-approved: false
+approved: true
 ---
 ## Statement
 Let $(a_n)$ be a sequence of real numbers that [converges to](page:ConvergesTo) the real number $L$. Then the sequence $(-a_n)$ converges to $-L$.

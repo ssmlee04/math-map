@@ -2,7 +2,7 @@
 lean: BoundedBelowSeq
 title: Sequence bounded below
 area: Sequences
-approved: false
+approved: true
 ---
 ## Statement
 Let $(a_n)$ be a sequence of real numbers. We say that $(a_n)$ is **bounded below** if there is a real number $m$ such that

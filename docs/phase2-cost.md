@@ -2,7 +2,7 @@
 
 ## Summary
 
-21 new pages (numbers 20–40): subsequences and decreasing sequences, the Bolzano–Weierstrass theorem, open, closed, bounded and compact sets, and the Heine–Borel theorem. With the 19 pages of phase 1 there are 40. All 40 are unapproved drafts; none is published.
+21 new pages (numbers 20–40): subsequences and decreasing sequences, the Bolzano–Weierstrass theorem, open, closed, bounded and compact sets, and the Heine–Borel theorem. With the 19 pages of phase 1 there are 40. When this report was written all 40 pages were unapproved drafts. They were approved and published afterwards, on the owner's decision, without the owner having read each page first.
 
 Terms used below:
 

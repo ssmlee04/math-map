@@ -2,7 +2,7 @@
 lean: Converges
 title: Convergent sequence
 area: Sequences
-approved: false
+approved: true
 ---
 ## Statement
 Let $(a_n)$ be a sequence of real numbers. We say that $(a_n)$ is **convergent**, or that it **converges**, if there is a real number $L$ such that $(a_n)$ [converges to](page:ConvergesTo) $L$.

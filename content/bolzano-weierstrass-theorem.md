@@ -2,7 +2,7 @@
 lean: bolzano_weierstrass
 title: The Bolzano–Weierstrass theorem
 area: Sequences
-approved: false
+approved: true
 goal: true
 ---
 ## Statement

@@ -2,7 +2,7 @@
 lean: IsUpperBound
 title: Upper bound
 area: Real numbers
-approved: false
+approved: true
 ---
 ## Statement
 Let $S$ be a set of real numbers and let $b$ be a real number. We say that $b$ is an **upper bound** of $S$ if

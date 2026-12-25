@@ -2,7 +2,7 @@
 lean: convergent_bounded
 title: Convergent sequences are bounded
 area: Sequences
-approved: false
+approved: true
 ---
 ## Statement
 Every [convergent](page:Converges) sequence of real numbers is [bounded](page:SeqBounded).

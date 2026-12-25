@@ -2,7 +2,7 @@
 lean: IsSubseq
 title: Subsequence
 area: Sequences
-approved: false
+approved: true
 ---
 ## Statement
 A subsequence of a sequence is what we get by keeping infinitely many of its terms, in their original order, and dropping the others. It is allowed to drop none.

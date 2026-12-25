@@ -2,7 +2,7 @@
 lean: Decreasing
 title: Decreasing sequence
 area: Sequences
-approved: false
+approved: true
 ---
 ## Statement
 Let $(a_n)$ be a sequence of real numbers. We say that $(a_n)$ is **decreasing** if

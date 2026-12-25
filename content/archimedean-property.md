@@ -2,7 +2,7 @@
 lean: archimedean
 title: The Archimedean property
 area: Real numbers
-approved: false
+approved: true
 ---
 ## Statement
 For every real number $x$ there is a natural number $n$ with $x < n$.

@@ -2,7 +2,7 @@
 lean: heine_borel
 title: The Heine–Borel theorem
 area: Topology of the real line
-approved: false
+approved: true
 goal: true
 ---
 ## Statement

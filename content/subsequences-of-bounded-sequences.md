@@ -2,7 +2,7 @@
 lean: subseq_bounded
 title: A subsequence of a bounded sequence is bounded
 area: Sequences
-approved: false
+approved: true
 ---
 ## Statement
 Let $(a_n)$ be a [bounded](page:SeqBounded) sequence of real numbers. Then every [subsequence](page:IsSubseq) of $(a_n)$ is bounded.

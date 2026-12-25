@@ -2,7 +2,7 @@
 lean: closed_interval_compact
 title: Closed bounded intervals are compact
 area: Topology of the real line
-approved: false
+approved: true
 ---
 ## Statement
 Let $a$ and $b$ be real numbers with $a \le b$. Then the interval

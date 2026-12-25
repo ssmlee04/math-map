@@ -2,7 +2,7 @@
 lean: abs_triangle
 title: The triangle inequality
 area: Absolute value
-approved: false
+approved: true
 ---
 ## Statement
 For all real numbers $a$ and $b$,

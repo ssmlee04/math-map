@@ -2,7 +2,7 @@
 lean: monotone_convergence_decreasing
 title: Monotone convergence for decreasing sequences
 area: Sequences
-approved: false
+approved: true
 ---
 ## Statement
 Let $(a_n)$ be a sequence of real numbers. If $(a_n)$ is [decreasing](page:Decreasing) and [bounded below](page:BoundedBelowSeq), then it is [convergent](page:Converges).

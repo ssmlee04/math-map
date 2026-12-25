@@ -2,7 +2,7 @@
 
 A free website where anyone can learn mathematics by following dependencies. Every definition, lemma and theorem is a page. Each page shows what it depends on, so a learner starting from a goal can keep clicking down until they reach things they already know, or the bottom. The dependency map is extracted from proofs checked by [Lean](https://lean-lang.org), a program that verifies mathematical proofs; it is never typed by hand.
 
-**Status:** 40 draft pages, from the starting points for the real numbers to two goals, the Bolzano–Weierstrass theorem and the Heine–Borel theorem. None is approved, so nothing is published yet.
+**Status:** 40 pages, from the starting points for the real numbers to two goals, the Bolzano–Weierstrass theorem and the Heine–Borel theorem. All 40 are approved and published.
 
 ## Goals and known pages
 

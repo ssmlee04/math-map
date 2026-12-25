@@ -2,7 +2,7 @@
 lean: SeqBounded
 title: Bounded sequence
 area: Sequences
-approved: false
+approved: true
 ---
 ## Statement
 Let $(a_n)$ be a sequence of real numbers. We say that $(a_n)$ is **bounded** if there is a real number $M$ such that

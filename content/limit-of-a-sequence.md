@@ -2,7 +2,7 @@
 lean: ConvergesTo
 title: Limit of a sequence
 area: Sequences
-approved: false
+approved: true
 ---
 ## Statement
 A **sequence** of real numbers assigns a real number $a_n$ to every natural number $n = 0, 1, 2, \dots$. Let $(a_n)$ be a sequence and let $L$ be a real number. We say that $(a_n)$ **converges to** $L$, or that $L$ is a **limit** of $(a_n)$, if for every $\varepsilon > 0$ there is a natural number $N$ such that

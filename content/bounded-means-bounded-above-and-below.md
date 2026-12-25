@@ -2,7 +2,7 @@
 lean: bounded_above_below
 title: A bounded sequence is bounded above and below
 area: Sequences
-approved: false
+approved: true
 ---
 ## Statement
 Let $(a_n)$ be a [bounded](page:SeqBounded) sequence of real numbers. Then $(a_n)$ is [bounded above](page:BoundedAboveSeq) and [bounded below](page:BoundedBelowSeq).

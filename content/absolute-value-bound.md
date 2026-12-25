@@ -2,7 +2,7 @@
 lean: abs_lt_iff
 title: Bounding an absolute value
 area: Absolute value
-approved: false
+approved: true
 ---
 ## Statement
 The **absolute value** of a real number $x$ is $|x| = x$ if $x \ge 0$, and $|x| = -x$ if $x < 0$.

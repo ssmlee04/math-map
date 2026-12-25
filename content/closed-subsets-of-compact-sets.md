@@ -2,7 +2,7 @@
 lean: compact_of_closed_subset
 title: A closed subset of a compact set is compact
 area: Topology of the real line
-approved: false
+approved: true
 ---
 ## Statement
 Let $K$ be a [compact](page:IsCompactSet) set of real numbers, and let $F$ be a [closed](page:IsClosedSet) set with $F \subseteq K$. Then $F$ is compact.

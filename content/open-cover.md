@@ -2,7 +2,7 @@
 lean: IsOpenCover
 title: Open cover
 area: Topology of the real line
-approved: false
+approved: true
 ---
 ## Statement
 To cover a set $K$ is to give a collection of sets that together contain every point of $K$. In an open cover, each set of the collection is open.

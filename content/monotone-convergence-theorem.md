@@ -2,7 +2,7 @@
 lean: monotone_convergence
 title: The monotone convergence theorem
 area: Sequences
-approved: false
+approved: true
 ---
 ## Statement
 Let $(a_n)$ be a sequence of real numbers. If $(a_n)$ is [increasing](page:Increasing) and [bounded above](page:BoundedAboveSeq), then it is [convergent](page:Converges).
