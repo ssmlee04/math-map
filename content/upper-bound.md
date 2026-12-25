@@ -17,4 +17,4 @@ A set with one upper bound has many: if $b$ is an upper bound of $S$ and $b \le 
 If $S$ is empty, the condition asks nothing, so every real number is an upper bound of the empty set.
 
 ## Why it matters
-An upper bound says that a set does not contain arbitrarily large numbers, and it makes sense even when the set has no largest element. It does not have to be the best possible, so a crude estimate is enough to show that a set has one.
+An upper bound says that a set does not contain arbitrarily large numbers, and it makes sense even when the set has no largest element.

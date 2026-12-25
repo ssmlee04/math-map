@@ -17,4 +17,4 @@ For example, if $a_n = L$ for every $n$, then $(a_n)$ converges to $L$: every di
 The first terms of a sequence have no influence on its limits. If two sequences agree from some index on, then one converges to $L$ exactly when the other does, because we can always replace $N$ by a larger number.
 
 ## Why it matters
-The definition turns the idea that the terms approach $L$ into a condition on inequalities, which can be proved or disproved. To prove that a sequence converges to $L$, we take an arbitrary $\varepsilon > 0$ and find an $N$ that works. To use the fact that a sequence converges to $L$, we choose an $\varepsilon$ that suits us and receive an $N$ in return.
+The definition turns the idea that the terms approach $L$ into a condition on inequalities. To prove that a sequence converges to $L$, we take an arbitrary $\varepsilon > 0$ and find an $N$ that works. To use the fact that a sequence converges to $L$, we choose an $\varepsilon$ that suits us and receive an $N$ in return.

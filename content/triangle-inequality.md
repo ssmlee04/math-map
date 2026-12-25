@@ -13,7 +13,7 @@ $$
 Here $|x|$ is the absolute value of $x$: it equals $x$ if $x \ge 0$, and $-x$ if $x < 0$. The inequality can be strict: for $a = 1$ and $b = -1$ the left side is $0$ and the right side is $2$.
 
 ## Why it matters
-Read $|x - y|$ as the distance between $x$ and $y$. Since $x - y = (x - z) + (z - y)$, the theorem gives $|x - y| \le |x - z| + |z - y|$: if $x$ and $y$ are both close to $z$, they are close to each other. More generally, the theorem bounds the size of a sum by the sizes of its parts, so the parts can be estimated separately.
+Read $|x - y|$ as the distance between $x$ and $y$. Since $x - y = (x - z) + (z - y)$, the theorem gives $|x - y| \le |x - z| + |z - y|$: if $x$ and $y$ are both close to $z$, they are close to each other. The theorem bounds the size of a sum by the sizes of its parts, so the parts can be estimated separately.
 
 ## Proof
 We first compare a number with its absolute value, and then split into cases on the sign of $a + b$.

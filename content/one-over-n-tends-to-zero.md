@@ -14,7 +14,7 @@ $$
 The terms are $1, \tfrac12, \tfrac13, \dots$. We write $n + 1$ in the denominator because our sequences start at $n = 0$, where $\tfrac{1}{n}$ would not be defined.
 
 ## Why it matters
-The result gives a concrete sequence of positive numbers that eventually stays below any given $\varepsilon > 0$. Its proof shows in a simple case how to argue from the definition of a limit: $\varepsilon$ is given, and we have to produce $N$. It also shows where the Archimedean property enters. Without natural numbers larger than $\tfrac{1}{\varepsilon}$, the terms could not become smaller than $\varepsilon$.
+This is a concrete sequence of positive numbers that eventually stays below any given $\varepsilon > 0$. The proof shows in a simple case how to argue from the definition of a limit: $\varepsilon$ is given, and we have to produce $N$. It also shows where the Archimedean property enters. Without natural numbers larger than $\tfrac{1}{\varepsilon}$, the terms could not become smaller than $\varepsilon$.
 
 ## Proof
 Let $\varepsilon > 0$. By [the definition of a limit](page:ConvergesTo), we have to find an $N$ such that $|a_n - 0| < \varepsilon$ for every $n \ge N$.
