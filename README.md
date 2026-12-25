@@ -46,6 +46,17 @@ You need [elan](https://github.com/leanprover/elan) (which installs Lean), Node 
 
 A page is published only when its file says `approved: true`, which is the owner's decision.
 
+## Reviewing a contribution
+
+Publication is controlled by `approved: true` in a prose header, and only a merge to `main` is deployed. Before merging any pull request, read its diff for:
+
+- `approved:` lines;
+- changes to `data/graph.json`;
+- anything under `site/`, which runs at build time and in visitors' browsers;
+- anything under `lean/`. Lean files can run code when compiled, so read a contributed Lean diff before running `lake build` or the export on it.
+
+For any pull request touching `lean/` or `data/`, run `node scripts/export.mjs` and then `git diff --exit-code data/graph.json` on the merged result. The hosted build cannot run Lean and trusts that file.
+
 ## Licence
 
 Licence: to be decided.

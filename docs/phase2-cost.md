@@ -47,14 +47,15 @@ The exporter and site features built in this phase are also outside the page fig
 
 | Feature | Writing time | Writer tokens | Review |
 |---|---|---|---|
-| Exporter guard (the check for forbidden library notions), source order and build checks | 1,048 s, plus 399 s for one fix round | about 197k | 1 Important finding, fixed: the library's own monotone-subsequence theorem passed the guard |
+| Exporter guard (the check for forbidden library notions), source order and build checks | 1,048 s, plus 399 s for one fix round | about 197k | 1 Important finding, fixed before any page was written: the guard would have accepted the library's own monotone-subsequence theorem. |
 | Link check and goal flag | 77 s | about 114k | nothing blocking |
 | Goal pages | 308 s | about 107k | nothing blocking |
 | Marking pages known | 236 s | about 130k | nothing blocking |
 | The map | 866 s | about 161k | 1 Important finding: unrelated dependency lines drawn on top of each other |
 
 - In total for the five: 2,535 s (about 42 minutes) of writing, plus the 399 s fix round, and about 709k writer tokens. Each also had a review of roughly 90–125k tokens.
-- **Not included**, because they had not finished when this was written: the fix round for the map and the final review of the whole branch.
+- The map's fix round took 447 s of agent writing time.
+- **Not included** in these figures: the final whole-branch review and the fixes that followed it.
 
 ### Hardest pages
 
