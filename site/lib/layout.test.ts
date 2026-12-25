@@ -40,8 +40,10 @@ function expectSound(items: MapItem[]) {
     expect(Math.abs(end.x - (to.x + to.w / 2))).toBeLessThan(to.w / 2)
     for (const [i, curve] of edge.curves.entries()) {
       if (i > 0) expect(curve[0]).toEqual(edge.curves[i - 1][3])
+      expect(curve[3], `${edge.from} to ${edge.to} has a curve of no length`).not.toEqual(curve[0])
     }
   }
+  expectNoNaN(map)
   expectClearOfBoxes(map)
   expectDistinct(map)
   return map
@@ -69,7 +71,7 @@ function expectClearOfBoxes(map: Layout) {
 /** Points along a line, about a pixel apart. */
 function sample(curves: Curve[]): Point[] {
   return curves.flatMap(([p0, p1, p2, p3]) => {
-    const steps = Math.ceil(Math.abs(p3.x - p0.x) + Math.abs(p3.y - p0.y))
+    const steps = Math.max(1, Math.ceil(Math.abs(p3.x - p0.x) + Math.abs(p3.y - p0.y)))
     return Array.from({ length: steps + 1 }, (_, i) => {
       const t = i / steps
       const at = (k: 'x' | 'y') =>
@@ -79,11 +81,17 @@ function sample(curves: Curve[]): Point[] {
   })
 }
 
+function expectNoNaN(map: Layout) {
+  for (const { from, to, curves } of map.edges) {
+    expect(sample(curves).some((p) => Number.isNaN(p.x) || Number.isNaN(p.y)), `${from} to ${to}`).toBe(false)
+  }
+}
+
 /**
  * Two lines may be drawn together only if they start at the same box or end at the same box.
  * Others must keep 6px apart where both run straight down, and elsewhere may only cross.
  */
-function expectDistinct(map: Layout) {
+function overlaps(map: Layout): string[] {
   const NEAR = 2
   const CROSSING = 12
   const problems: string[] = []
@@ -119,7 +127,11 @@ function expectDistinct(map: Layout) {
       if (longest > CROSSING) problems.push(`${pair} are drawn over each other for ${Math.round(longest)}px`)
     }
   }
-  expect(problems).toEqual([])
+  return problems
+}
+
+function expectDistinct(map: Layout) {
+  expect(overlaps(map)).toEqual([])
 }
 
 /** The list of every goal there is. Drafts count: a page need not be approved to be mapped. */
@@ -182,6 +194,22 @@ describe('on the real goals', () => {
 
   test('no two unrelated edges share a segment', () => {
     realGoals().forEach((items) => expectDistinct(layoutMap(items)))
+  }, 30_000)
+
+  test('sampled points are never NaN', () => {
+    realGoals().forEach((items) => expectNoNaN(layoutMap(items)))
+  }, 30_000)
+
+  test('detects an unrelated line drawn exactly over another', () => {
+    for (const items of realGoals()) {
+      const map = layoutMap(items)
+      for (const edge of map.edges) {
+        const copy = { from: 'copy from', to: 'copy to', curves: edge.curves }
+        const pair = `${edge.from}→${edge.to} and copy from→copy to`
+        const problems = overlaps({ ...map, edges: [edge, copy] })
+        expect(problems.some((p) => p.startsWith(`${pair} are drawn over each other`)), pair).toBe(true)
+      }
+    }
   }, 30_000)
 
   test('every edge joins two nodes in the layout', () => {

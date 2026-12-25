@@ -198,7 +198,8 @@ function turns(start: Point, levels: { x: number; y: number }[], endY: number): 
     at = after
   }
   curves.push(straight(at, { x: at.x, y: endY }))
-  return curves
+  // A short way across is all corner, with nothing straight between.
+  return curves.filter(([from, , , to]) => from.x !== to.x || from.y !== to.y)
 }
 
 /**
