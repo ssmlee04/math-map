@@ -17,3 +17,6 @@
 .superpowers/
 .DS_Store
 node_modules/
+
+# partial output of scripts/export.mjs
+data/graph.json.tmp

@@ -226,6 +226,7 @@ test('real content has no problems', () => {
   const graph: Graph = JSON.parse(readFileSync(join(process.cwd(), '..', 'data', 'graph.json'), 'utf8'))
   const { pages } = getSite()
   expect(pages).toHaveLength(graph.pages.length)
+  expect(pages.map((page) => page.order).sort((a, b) => a - b)).toEqual([...pages.keys()])
 
   const slugByName = new Map(pages.map((page) => [page.name, page.slug]))
   for (const { slug, statement, why, proof = '' } of pages) {

@@ -1,12 +1,15 @@
 // Builds the Lean project and writes data/graph.json. Usage: node scripts/export.mjs
 import { spawnSync } from "node:child_process";
-import { mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { hashLeanSources } from "./hash-lean-sources.mjs";
+import { hasPages } from "./has-pages.mjs";
 
 const leanDir = fileURLToPath(new URL("../lean", import.meta.url));
 const graphFile = fileURLToPath(new URL("../data/graph.json", import.meta.url));
 const tempFile = `${graphFile}.tmp`;
+// After a successful run it has already been renamed.
+process.on("exit", () => rmSync(tempFile, { force: true }));
 
 function lake(...args) {
   const { status, error } = spawnSync("lake", args, { cwd: leanDir, stdio: "inherit" });
@@ -21,7 +24,7 @@ function checkImports() {
   const missing = readdirSync(`${leanDir}/MathMap`).filter(
     (file) =>
       file.endsWith(".lean") &&
-      readFileSync(`${leanDir}/MathMap/${file}`, "utf8").includes("@[page") &&
+      hasPages(readFileSync(`${leanDir}/MathMap/${file}`, "utf8")) &&
       !imported.has(`MathMap.${file.slice(0, -".lean".length)}`),
   );
   for (const file of missing) {

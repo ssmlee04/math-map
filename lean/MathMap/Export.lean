@@ -54,7 +54,7 @@ def graphJson : MetaM Json := do
   let env ← getEnv
   let pages := (getPages env).filter fun (n, _) => !(`MathMap.Fixture).isPrefixOf n
   let violations := pages.flatMap fun (n, kind) =>
-    (pageViolations env n kind).map fun violation => s!"page `{shortName n}` {violation}"
+    (startViolations n kind ++ pageViolations env n kind).map fun violation => s!"page `{shortName n}` {violation}"
   unless violations.isEmpty do throwError ("\n".intercalate violations.toList)
   let positioned ← pages.mapM fun (n, kind) => return (← sourcePosition n, n, kind)
   let inSource := positioned.qsort fun (a, _) (b, _) => a.1 < b.1 || a.1 == b.1 && a.2 < b.2

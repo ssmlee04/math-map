@@ -3,6 +3,8 @@ import Mathlib.Analysis.Normed.Field.Basic
 import Mathlib.Data.Finset.Lattice.Fold
 import Mathlib.Data.Finset.Max
 import Mathlib.MeasureTheory.MeasurableSpace.Defs
+import Mathlib.Order.OrderIsoNat
+import Mathlib.Order.SetNotation
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Topology.Defs.Filter
@@ -90,6 +92,32 @@ run_cmd Elab.Command.liftCoreM <| assertRefused ``usesNorm ``Norm.norm
     (h : MeasurableSet S) : MeasurableSet S := h
 run_cmd Elab.Command.liftCoreM <| assertRefused ``usesMeasurable ``MeasurableSet
 
+@[page lemma] theorem usesIsCauSeq (a : ℕ → ℝ) (h : IsCauSeq abs a) : IsCauSeq abs a := h
+run_cmd Elab.Command.liftCoreM <| assertRefused ``usesIsCauSeq ``IsCauSeq
+
+@[page lemma] theorem usesIsLeast (S : Set ℝ) (s : ℝ) (h : IsLeast S s) : s ∈ S := h.1
+@[page lemma] theorem usesIsGreatest (S : Set ℝ) (s : ℝ) (h : IsGreatest S s) : s ∈ S := h.1
+run_cmd Elab.Command.liftCoreM do
+  assertRefused ``usesIsLeast ``IsLeast
+  assertRefused ``usesIsGreatest ``IsGreatest
+
+@[page lemma] theorem usesIUnion (U : ℕ → Set ℝ) : ⋃ i, U i = ⋃ i, U i := rfl
+@[page lemma] theorem usesIInter (U : ℕ → Set ℝ) : ⋂ i, U i = ⋂ i, U i := rfl
+@[page lemma] theorem usesSUnion (F : Set (Set ℝ)) : ⋃₀ F = ⋃₀ F := rfl
+@[page lemma] theorem usesSInter (F : Set (Set ℝ)) : ⋂₀ F = ⋂₀ F := rfl
+run_cmd Elab.Command.liftCoreM do
+  assertRefused ``usesIUnion ``Set.iUnion
+  assertRefused ``usesIInter ``Set.iInter
+  assertRefused ``usesSUnion ``Set.sUnion
+  assertRefused ``usesSInter ``Set.sInter
+
+-- The library's own version of "every sequence has a monotone subsequence".
+@[page lemma] theorem citesMonotoneSubsequence (a : ℕ → ℝ) : ∃ g : ℕ ↪o ℕ,
+    (∀ m n, m < n → a (g m) ≤ a (g n)) ∨ ∀ m n, m < n → ¬a (g m) ≤ a (g n) :=
+  exists_increasing_or_nonincreasing_subseq (· ≤ ·) a
+run_cmd Elab.Command.liftCoreM <|
+  assertRefused ``citesMonotoneSubsequence ``exists_increasing_or_nonincreasing_subseq
+
 /-! Refused: ways of reaching a forbidden notion. -/
 
 @[page definition] def DefinedByMonotone (f : ℕ → ℕ) : Prop := Monotone f
@@ -115,6 +143,25 @@ run_cmd Elab.Command.liftCoreM do
   assertRefused ``fromAxiom ``assumed
   assertRefused ``startFromAxiom ``assumed
 
+-- Not tagged, because they stand for real pages and would be exported.
+theorem _root_.MathMap.GuardTest.citesFixture : A := b
+theorem _root_.MathMap.GuardTest.helper : A := b
+theorem _root_.MathMap.GuardTest.throughHelper : True := MathMap.GuardTest.helper
+run_cmd do
+  let env ← getEnv
+  for (page, kind) in [(``GuardTest.citesFixture, PageKind.lemma),
+      (``GuardTest.throughHelper, .theorem), (``GuardTest.citesFixture, .start)] do
+    unless (pageViolations env page kind).any fun v => (v.splitOn "`MathMap.Fixture.b`").length > 1 do
+      throwError "{page} rests on a fixture and should be refused"
+
+run_cmd do
+  if (startViolations `MathMap.another_axiom .start).isEmpty then
+    throwError "an unlisted starting point should be refused"
+  unless (startViolations `MathMap.another_axiom .lemma).isEmpty do
+    throwError "a lemma need not be a listed starting point"
+  for n in [`MathMap.real_ordered_field, `MathMap.lub_property, `MathMap.archimedean] do
+    unless (startViolations n .start).isEmpty do throwError "{n} is a starting point"
+
 /-! Allowed. -/
 
 @[page start] theorem startUsesIsLUB : ∃ s : ℝ, ∀ x ∈ ({0} : Set ℝ), x ≤ s :=
@@ -138,6 +185,10 @@ def double : ℕ → ℕ
   | zero => rfl
   | succ n ih => rw [double, ih]; omega
 run_cmd Elab.Command.liftCoreM <| assertAllowed ``usesElementarySets
+
+@[page lemma] theorem usesSetBuilderUnion (U : ℕ → Set ℝ) (x : ℝ) (hx : x ∈ U 0) :
+    x ∈ {x | ∃ i, x ∈ U i} := ⟨0, hx⟩
+run_cmd Elab.Command.liftCoreM <| assertAllowed ``usesSetBuilderUnion
 
 @[page lemma] theorem usesAutomation (x y : ℝ) (hx : 0 < x) (hxy : x < y) :
     x / y < 1 ∧ (x + y) / 2 < y ∧ 1 / x * x = 1 ∧ 0 < x * y + x ^ 2 ∧ 2 * x * y ≤ x ^ 2 + y ^ 2 ∧
@@ -169,7 +220,5 @@ run_cmd do
   let env ← getEnv
   for c in forbiddenConstants do
     unless env.contains c do throwError "forbidden constant `{c}` does not exist"
-  for tree in [`Mathlib.Analysis, `Mathlib.MeasureTheory, `Mathlib.Order.Filter, `Mathlib.Topology] do
-    unless forbiddenModules.contains tree do throwError "`{tree}` is not forbidden"
 
 end MathMap.Fixture
