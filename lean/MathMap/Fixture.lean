@@ -118,6 +118,18 @@ run_cmd Elab.Command.liftCoreM do
 run_cmd Elab.Command.liftCoreM <|
   assertRefused ``citesMonotoneSubsequence ``exists_increasing_or_nonincreasing_subseq
 
+-- The Archimedean property under its library names, instead of the page that states it.
+@[page lemma] theorem citesExistsNatGt (x : ℝ) : ∃ n : ℕ, x < n := exists_nat_gt x
+@[page lemma] theorem citesExistsNatOneDivLt (ε : ℝ) (hε : 0 < ε) : ∃ n : ℕ, 1 / (n + 1 : ℝ) < ε :=
+  exists_nat_one_div_lt hε
+@[page lemma] theorem usesNatCeil (x : ℝ) : ∃ n : ℕ, x ≤ n := ⟨⌈x⌉₊, Nat.le_ceil x⟩
+@[page lemma] theorem usesNatFloor (x : ℝ) : ∃ n : ℕ, x < n + 1 := ⟨⌊x⌋₊, Nat.lt_floor_add_one x⟩
+run_cmd Elab.Command.liftCoreM do
+  assertRefused ``citesExistsNatGt ``exists_nat_gt
+  assertRefused ``citesExistsNatOneDivLt ``exists_nat_one_div_lt
+  assertRefused ``usesNatCeil ``Nat.ceil
+  assertRefused ``usesNatFloor ``Nat.floor
+
 /-! Refused: ways of reaching a forbidden notion. -/
 
 @[page definition] def DefinedByMonotone (f : ℕ → ℕ) : Prop := Monotone f
@@ -167,9 +179,11 @@ run_cmd do
 @[page start] theorem startUsesIsLUB : ∃ s : ℝ, ∀ x ∈ ({0} : Set ℝ), x ≤ s :=
   have lub : IsLUB ({0} : Set ℝ) 0 := isLUB_singleton
   ⟨0, fun _ hx => lub.1 hx⟩
+@[page start] theorem startCitesExistsNatGt (x : ℝ) : ∃ n : ℕ, x < n := exists_nat_gt x
 @[page lemma] theorem citesStart : ∃ s : ℝ, ∀ x ∈ ({0} : Set ℝ), x ≤ s := startUsesIsLUB
 run_cmd Elab.Command.liftCoreM do
   assertAllowed ``startUsesIsLUB
+  assertAllowed ``startCitesExistsNatGt
   assertAllowed ``citesStart
 
 def double : ℕ → ℕ

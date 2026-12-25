@@ -21,13 +21,17 @@ def forbiddenModules : Array Name := #[
   `Mathlib.Order.OrderIsoNat, `Mathlib.Topology]
 
 /-- Mathlib's notions of bounds, suprema and monotone functions, for which the pages define their
-own, and its unions and intersections of families, which the pages write as `{x | ∃ i, x ∈ U i}`. -/
+own; its unions and intersections of families, which the pages write as `{x | ∃ i, x ∈ U i}`; and
+its forms of the Archimedean property, for which the pages cite `MathMap.archimedean`. -/
 def forbiddenConstants : Array Name := #[
   `upperBounds, `lowerBounds, `BddAbove, `BddBelow, `IsLUB, `IsGLB, `IsLeast, `IsGreatest,
   `SupSet, `InfSet, `SupSet.sSup, `InfSet.sInf, `iSup, `iInf, `Real.instSupSet, `Real.instInfSet,
   `Monotone, `Antitone, `StrictMono, `StrictAnti,
   `MonotoneOn, `AntitoneOn, `StrictMonoOn, `StrictAntiOn,
-  `Set.iUnion, `Set.iInter, `Set.sUnion, `Set.sInter]
+  `Set.iUnion, `Set.iInter, `Set.sUnion, `Set.sInter,
+  `Archimedean.arch, `exists_lt_nsmul, `exists_nat_ge, `exists_nat_gt, `exists_nat_one_div_lt,
+  `Real.exists_nat_pos_inv_lt, `exists_int_ge, `exists_int_gt, `exists_int_le, `exists_int_lt,
+  `exists_floor, `Nat.floor, `Nat.ceil, `Int.floor, `Int.ceil, `Nat.lt_floor_add_one, `Nat.le_ceil]
 
 /-- Is `c` itself a forbidden notion? An instance is one only if it is listed by name: which
 instance Lean picks for, say, `≤` on `ℝ` is not something the author of a proof chose. -/
