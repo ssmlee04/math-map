@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { GoalProgress } from "@/app/_components/GoalProgress";
 import { getSite } from "@/lib/build-pages";
 import { closure } from "@/lib/goals";
+import { pageCount } from "@/lib/known";
 import { readingOrder } from "@/lib/order";
 import { KIND_LABEL } from "@/lib/types";
 
@@ -18,12 +20,18 @@ export default function Home() {
         <section>
           <h2>Goals</h2>
           <ul>
-            {goals.map((goal) => (
-              <li key={goal.slug}>
-                <Link href={`/goal/${goal.slug}`}>{goal.title}</Link>{" "}
-                <span className="kind">{closure(pages, goal.name).length} pages</span>
-              </li>
-            ))}
+            {goals.map((goal) => {
+              const names = closure(pages, goal.name).map((page) => page.name);
+              return (
+                <li key={goal.slug}>
+                  <Link href={`/goal/${goal.slug}`}>{goal.title}</Link>{" "}
+                  <span className="kind">
+                    {pageCount(names.length)}
+                    <GoalProgress names={names} />
+                  </span>
+                </li>
+              );
+            })}
           </ul>
         </section>
       )}

@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { closure, goalsFor } from './goals'
+import { closure, goalsFor, toListItems } from './goals'
 import type { Page } from './types'
 
 const page = (name: string, order: number, statementDeps: string[] = [], proofDeps: string[] = [], goal = false) =>
@@ -28,6 +28,10 @@ test('closure is in reading order', () => {
   expect(names(closure(pages, 'second'))).toEqual(['base', 'other', 'second'])
 })
 
+test('closure follows dependencies, not source order', () => {
+  expect(names(closure([page('top', 0, ['later']), page('later', 1)], 'top'))).toEqual(['later', 'top'])
+})
+
 test('closure ignores dependencies that are not in the list', () => {
   expect(names(closure([page('a', 0, ['gone'], ['also_gone'])], 'a'))).toEqual(['a'])
 })
@@ -47,4 +51,19 @@ test('goalsFor includes the goal itself', () => {
 
 test('goalsFor is empty for a page beneath no goal', () => {
   expect(goalsFor(pages, 'loose')).toEqual([])
+})
+
+test('goalsFor returns both goals when one lies beneath another', () => {
+  const nested = [page('outer', 1, [], ['inner'], true), page('inner', 0, [], [], true)]
+  expect(names(goalsFor(nested, 'inner'))).toEqual(['inner', 'outer'])
+})
+
+test('toListItems keeps only what the reading list shows, with the dependencies inside the list', () => {
+  const full = (name: string, statementDeps: string[], proofDeps: string[]) =>
+    ({ name, slug: `${name}-slug`, title: name, kind: 'lemma', statementDeps, proofDeps, source: 'lean', proof: 'prose' }) as unknown as Page
+
+  expect(toListItems([full('a', [], []), full('b', ['a', 'outside'], ['a'])])).toStrictEqual([
+    { name: 'a', slug: 'a-slug', title: 'a', kind: 'lemma', deps: [] },
+    { name: 'b', slug: 'b-slug', title: 'b', kind: 'lemma', deps: ['a'] },
+  ])
 })

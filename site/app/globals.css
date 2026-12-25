@@ -61,6 +61,23 @@ p.kind {
   font-weight: bold;
 }
 
+button {
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+/* A known entry of a reading list is greyed; its words say so too. */
+.known a,
+.known .kind {
+  color: var(--muted);
+}
+
+.state {
+  font-size: 0.9rem;
+  font-weight: bold;
+}
+
 details {
   margin-top: 2rem;
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { KnownButton } from "@/app/_components/KnownButton";
 import { getSite } from "@/lib/build-pages";
 import { goalsFor } from "@/lib/goals";
 import { renderMarkdown } from "@/lib/render";
@@ -35,6 +36,7 @@ export default async function PagePage({ params }: PageProps<"/p/[slug]">) {
         {page.kind === "start" ? ": assumed" : " · Checked by Lean"}
       </p>
       {!page.approved && <p className="draft">Draft: not approved</p>}
+      <KnownButton name={page.name} pageNames={pages.map((page) => page.name)} />
 
       <h2>Statement</h2>
       {markdown(page.statement)}

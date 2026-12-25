@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { GoalProgress } from "@/app/_components/GoalProgress";
+import { ReadingList } from "@/app/_components/ReadingList";
 import { getSite } from "@/lib/build-pages";
-import { closure } from "@/lib/goals";
+import { closure, toListItems } from "@/lib/goals";
+import { pageCount } from "@/lib/known";
 import { renderMarkdown } from "@/lib/render";
-import { KIND_LABEL } from "@/lib/types";
 
 export const dynamicParams = false;
 
@@ -33,14 +35,11 @@ export default async function GoalPage({ params }: PageProps<"/goal/[slug]">) {
       <div dangerouslySetInnerHTML={{ __html: statement }} />
 
       <h2>Reading list</h2>
-      <p>{reading.length} pages</p>
-      <ol>
-        {reading.map((page) => (
-          <li key={page.slug}>
-            <Link href={`/p/${page.slug}`}>{page.title}</Link> <span className="kind">{KIND_LABEL[page.kind]}</span>
-          </li>
-        ))}
-      </ol>
+      <p>
+        {pageCount(reading.length)}
+        <GoalProgress names={reading.map((page) => page.name)} />
+      </p>
+      <ReadingList items={toListItems(reading)} pageNames={pages.map((page) => page.name)} />
     </main>
   );
 }
