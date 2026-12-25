@@ -16,8 +16,15 @@
 | 27 | `monotone_convergence_decreasing` | 13 | 335 | 0 | Nothing, because pages 19 and 26 carry the work. Lean needs the step from `-(-a_n)` back to `a_n` spelled out; the prose states it too. |
 | 28 | `exists_monotone_subseq` | 43 | 885 | 0 | The longest proof so far in both languages, but nothing had to be tried twice. The recursion itself is one line in each case. The care goes into Case 2: the next index can be chosen only from `N` on, so an induction has to show that the construction never leaves that range, and Lean needs the step from `m ≥ n` to `m > n` spelled out. |
 | 29 | `bolzano_weierstrass` | 11 | 371 | 0 | Nothing, because pages 19, 22, 25, 27 and 28 carry the work. |
+| 30 | `IsOpenSet` | 4 | 303 | 0 | Nothing. |
+| 31 | `IsClosedSet` | 3 | 373 | 0 | Nothing in Lean. The prose has to show that "closed" is not the opposite of "open". |
+| 32 | `open_interval_open` | 12 | 350 | 0 | Nothing. |
+| 33 | `IsBoundedSet` | 3 | 253 | 0 | Nothing. |
+| 34 | `IsOpenCover` | 4 | 459 | 0 | Nothing in Lean. The examples in the prose are longer than the definition. |
+| 35 | `IsCompactSet` | 4 | 662 | 0 | Nothing in Lean. The prose carries the work: what a finite subcover is, why every open cover is asked for, and a full argument that `(0, 1)` is not compact. |
 
 Notes:
 
 - Pages 20–27 compiled together on the first `lake build`, which took 59 seconds, without warnings.
 - Pages 28 and 29 compiled together on the first attempt, without warnings: a check of the single file (47 seconds), then `lake build`. The first version of page 28 defined its recursion in a separate helper outside the page. It was then rewritten with the recursion inside the proof, so that the Lean text shown on the page is complete; that version also compiled on the first attempt.
+- Pages 30–35 compiled together on the first `lake build` (36 seconds), without warnings.

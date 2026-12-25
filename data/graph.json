@@ -1,5 +1,5 @@
 {
-  "sourceHash": "62604b05a179baacc4c481e3046fe817e9b7bd8840cd8e75bf82c03f67005ad8",
+  "sourceHash": "dda4e0a23ffd38987c6218e5fa85ae8a49639d74eb3334a5782e3a896968aa72",
   "pages": [
     {
       "file": "MathMap/Monotone.lean",
@@ -73,6 +73,72 @@
       "proofDeps": [],
       "source": "/-- The sequence `a` is increasing: no term is larger than the next one. -/\n@[page definition] def Increasing (a : ℕ → ℝ) : Prop :=\n  ∀ n, a n ≤ a (n + 1)",
       "statement": "(ℕ → ℝ) → Prop",
+      "statementDeps": []
+    },
+    {
+      "file": "MathMap/Topology.lean",
+      "kind": "definition",
+      "line": 33,
+      "mathlibUses": [],
+      "name": "IsBoundedSet",
+      "order": 32,
+      "proofDeps": [],
+      "source": "/-- `S` is bounded: one number `M` bounds the absolute value of every element. -/\n@[page definition] def IsBoundedSet (S : Set ℝ) : Prop :=\n  ∃ M, ∀ x ∈ S, |x| ≤ M",
+      "statement": "Set ℝ → Prop",
+      "statementDeps": []
+    },
+    {
+      "file": "MathMap/Topology.lean",
+      "kind": "definition",
+      "line": 16,
+      "mathlibUses": [],
+      "name": "IsClosedSet",
+      "order": 30,
+      "proofDeps": [],
+      "source": "/-- `F` is closed: its complement is open. -/\n@[page definition] def IsClosedSet (F : Set ℝ) : Prop :=\n  IsOpenSet Fᶜ",
+      "statement": "Set ℝ → Prop",
+      "statementDeps": [
+        "IsOpenSet"
+      ]
+    },
+    {
+      "file": "MathMap/Topology.lean",
+      "kind": "definition",
+      "line": 42,
+      "mathlibUses": [],
+      "name": "IsCompactSet",
+      "order": 34,
+      "proofDeps": [],
+      "source": "/-- `K` is compact: from every open cover of `K`, finitely many sets can be selected that already\ncover `K`. -/\n@[page definition] def IsCompactSet (K : Set ℝ) : Prop :=\n  ∀ (ι : Type) (U : ι → Set ℝ), IsOpenCover U K → ∃ s : Finset ι, ∀ x ∈ K, ∃ i ∈ s, x ∈ U i",
+      "statement": "Set ℝ → Prop",
+      "statementDeps": [
+        "IsOpenCover"
+      ]
+    },
+    {
+      "file": "MathMap/Topology.lean",
+      "kind": "definition",
+      "line": 37,
+      "mathlibUses": [],
+      "name": "IsOpenCover",
+      "order": 33,
+      "proofDeps": [],
+      "source": "/-- The sets `U i` form an open cover of `K`: each of them is open, and every point of `K` lies in\nat least one of them. -/\n@[page definition] def IsOpenCover {ι : Type} (U : ι → Set ℝ) (K : Set ℝ) : Prop :=\n  (∀ i, IsOpenSet (U i)) ∧ ∀ x ∈ K, ∃ i, x ∈ U i",
+      "statement": "{ι : Type} → (ι → Set ℝ) → Set ℝ → Prop",
+      "statementDeps": [
+        "IsOpenSet"
+      ]
+    },
+    {
+      "file": "MathMap/Topology.lean",
+      "kind": "definition",
+      "line": 11,
+      "mathlibUses": [],
+      "name": "IsOpenSet",
+      "order": 29,
+      "proofDeps": [],
+      "source": "/-- `U` is open: with each point `x`, it contains all numbers at distance less than some `ε > 0`\nfrom `x`. -/\n@[page definition] def IsOpenSet (U : Set ℝ) : Prop :=\n  ∀ x ∈ U, ∃ ε > 0, ∀ y, |y - x| < ε → y ∈ U",
+      "statement": "Set ℝ → Prop",
       "statementDeps": []
     },
     {
@@ -791,6 +857,61 @@
         "BoundedBelowSeq",
         "Converges",
         "Decreasing"
+      ]
+    },
+    {
+      "file": "MathMap/Topology.lean",
+      "kind": "lemma",
+      "line": 20,
+      "mathlibUses": [
+        "Eq.symm",
+        "Iff.mp",
+        "Mathlib.Meta.NormNum.IsInt.of_raw",
+        "Mathlib.Meta.NormNum.IsInt.to_isNat",
+        "Mathlib.Meta.NormNum.IsInt.to_raw_eq",
+        "Mathlib.Meta.NormNum.IsNat.of_raw",
+        "Mathlib.Meta.NormNum.IsNat.to_isInt",
+        "Mathlib.Meta.NormNum.IsNat.to_raw_eq",
+        "Mathlib.Meta.NormNum.isInt_add",
+        "Mathlib.Meta.NormNum.isInt_neg",
+        "Mathlib.Meta.NormNum.isNat_ofNat",
+        "Mathlib.Tactic.Linarith.add_lt_of_le_of_neg",
+        "Mathlib.Tactic.Linarith.add_lt_of_neg_of_le",
+        "Mathlib.Tactic.Linarith.lt_irrefl",
+        "Mathlib.Tactic.Linarith.sub_neg_of_lt",
+        "Mathlib.Tactic.Linarith.sub_nonpos_of_le",
+        "Mathlib.Tactic.Ring.Common.add_congr",
+        "Mathlib.Tactic.Ring.Common.add_overlap_pf_zero",
+        "Mathlib.Tactic.Ring.Common.add_pf_add_gt",
+        "Mathlib.Tactic.Ring.Common.add_pf_add_lt",
+        "Mathlib.Tactic.Ring.Common.add_pf_add_overlap_zero",
+        "Mathlib.Tactic.Ring.Common.add_pf_add_zero",
+        "Mathlib.Tactic.Ring.Common.add_pf_zero_add",
+        "Mathlib.Tactic.Ring.Common.atom_pf",
+        "Mathlib.Tactic.Ring.Common.neg_add",
+        "Mathlib.Tactic.Ring.Common.neg_congr",
+        "Mathlib.Tactic.Ring.Common.neg_mul",
+        "Mathlib.Tactic.Ring.Common.neg_zero",
+        "Mathlib.Tactic.Ring.Common.sub_congr",
+        "Mathlib.Tactic.Ring.Common.sub_pf",
+        "Mathlib.Tactic.Ring.cast_zero",
+        "Mathlib.Tactic.Ring.of_eq",
+        "Nat.cast_zero",
+        "congrArg",
+        "lt_min",
+        "lt_of_not_ge",
+        "min_le_left",
+        "min_le_right"
+      ],
+      "name": "open_interval_open",
+      "order": 31,
+      "proofDeps": [
+        "abs_lt_iff"
+      ],
+      "source": "/-- Every open interval is an open set. -/\n@[page lemma] theorem open_interval_open : ∀ a b : ℝ, IsOpenSet {x | a < x ∧ x < b} := by\n  intro a b x ⟨a_lt_x, x_lt_b⟩\n  let ε := min (x - a) (b - x)\n  have ε_pos : 0 < ε := lt_min (by linarith) (by linarith)\n  have ε_le_left : ε ≤ x - a := min_le_left (x - a) (b - x)\n  have ε_le_right : ε ≤ b - x := min_le_right (x - a) (b - x)\n  refine ⟨ε, ε_pos, fun y y_near => ?_⟩\n  obtain ⟨lower, upper⟩ := abs_lt_iff.mp y_near\n  have a_lt_y : a < y := by linarith\n  have y_lt_b : y < b := by linarith\n  exact ⟨a_lt_y, y_lt_b⟩",
+      "statement": "∀ (a b : ℝ), IsOpenSet {x | a < x ∧ x < b}",
+      "statementDeps": [
+        "IsOpenSet"
       ]
     },
     {
