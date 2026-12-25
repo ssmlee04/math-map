@@ -48,7 +48,7 @@ A page is published only when its file says `approved: true`, which is the owner
 
 ## Reviewing a contribution
 
-Publication is controlled by `approved: true` in a prose header, and only a merge to `main` is deployed. Before merging any pull request, read its diff for:
+Publication is controlled by `approved: true` in a prose header, and only a merge to `main` reaches the live site (other branches and pull requests may get preview builds, which never include unapproved pages). Before merging any pull request, read its diff for:
 
 - `approved:` lines;
 - changes to `data/graph.json`;

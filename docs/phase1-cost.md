@@ -2,7 +2,7 @@
 
 ## Summary
 
-19 pages, from the starting points for ℝ to the monotone convergence theorem. All 19 are unapproved drafts; none is published.
+19 pages, from the starting points for ℝ to the monotone convergence theorem. All 19 were unapproved drafts when this report was written; they were approved and published afterwards.
 
 Terms used below:
 
