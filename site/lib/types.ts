@@ -5,7 +5,7 @@ export interface ExportedPage { name: string; kind: Kind; statement: string; sou
 export interface Graph { sourceHash: string; pages: ExportedPage[] }
 export type ProofHeading = 'Proof' | 'Why we assume this'
 /** `proofHeading` is the heading `proof` came from. It is unset on a file that has `proof` under both headings. */
-export interface Prose { lean: string; slug: string; file: string; title: string; area: string; approved: boolean; statement: string; why: string; proof?: string; proofHeading?: ProofHeading }
+export interface Prose { lean: string; slug: string; file: string; title: string; area: string; approved: boolean; goal: boolean; statement: string; why: string; proof?: string; proofHeading?: ProofHeading }
 /** `statement` is the prose statement, `leanStatement` the one exported from Lean. */
 export interface Page extends Omit<ExportedPage, 'statement'>, Omit<Prose, 'lean' | 'file' | 'proofHeading'> { leanStatement: string; usedBy: string[] }
 export interface Problem { file?: string; message: string }

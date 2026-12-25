@@ -32,6 +32,7 @@ function prose(lean: string, over: Partial<Prose> = {}): Prose {
     title: `Title of ${lean}`,
     area: 'Area',
     approved: true,
+    goal: false,
     statement: 'Statement text',
     why: 'Why text',
     proof: 'Proof text',
@@ -69,6 +70,7 @@ test('joins graph and prose by lean name', () => {
       title: 'Title of a',
       area: 'Area',
       approved: true,
+      goal: false,
       why: 'Why text',
       proof: 'Proof text',
       usedBy: [],
@@ -130,7 +132,12 @@ test('reports approved page depending on unapproved page', () => {
     exported('uses_proof', { proofDeps: ['draft_dep'] }),
     exported('draft_dep'),
   )
-  const input = [prose('uses_statement'), prose('uses_proof'), prose('draft_dep', { approved: false })]
+  const statement = '[dep](page:draft_dep)'
+  const input = [
+    prose('uses_statement', { statement }),
+    prose('uses_proof', { statement }),
+    prose('draft_dep', { approved: false }),
+  ]
 
   const { problems } = buildPages(g, input, production)
   expect(problems).toHaveLength(2)
@@ -152,6 +159,14 @@ test('computes usedBy', () => {
   const input = [prose('base'), prose('by_statement'), prose('by_proof'), prose('draft', { approved: false })]
   const { pages } = buildPages(g, input, production)
   expect(pages.find((p) => p.name === 'base')?.usedBy).toEqual(['by_statement', 'by_proof'])
+})
+
+test('reports link problems', () => {
+  const g = graph(exported('base'), exported('a', { proofDeps: ['base'] }))
+  const { problems } = buildPages(g, [prose('base'), prose('a', { approved: false })], production)
+  expect(problems).toHaveLength(1)
+  expect(problems[0].file).toBe('content/slug-a.md')
+  expect(problems[0].message).toContain('"base"')
 })
 
 test('reports missing Statement or Why section', () => {

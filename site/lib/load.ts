@@ -54,6 +54,7 @@ export function loadProse(dir: string): { prose: Prose[]; problems: Problem[] } 
       if (typeof data[key] !== 'string' || !data[key]) errors.push(`needs a text value for "${key}"`)
     }
     if (typeof data.approved !== 'boolean') errors.push('needs "approved" set to true or false')
+    if (data.goal !== undefined && typeof data.goal !== 'boolean') errors.push('needs "goal" set to true or false')
     problems.push(...errors.map((message) => ({ file, message })))
     if (typeof data.lean !== 'string' || !data.lean) continue
 
@@ -65,6 +66,7 @@ export function loadProse(dir: string): { prose: Prose[]; problems: Problem[] } 
       title: data.title,
       area: data.area,
       approved: data.approved === true && errors.length === 0,
+      goal: data.goal === true,
       statement: section.get('Statement') ?? '',
       why: section.get('Why it matters') ?? '',
       proof: section.get(headings[0]),

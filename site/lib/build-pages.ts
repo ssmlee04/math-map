@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { hashLeanSources } from './hash'
+import { linkProblems } from './links'
 import { loadGraph, loadProse } from './load'
 import type { ExportedPage, Graph, Page, Problem, Prose } from './types'
 
@@ -48,6 +49,8 @@ export function buildPages(
       problems.push({ message: `page "${page.name}" has no prose file in content/` })
       continue
     }
+
+    problems.push(...linkProblems(page, entry))
 
     const { lean, file, proofHeading, ...text } = entry
     const missing: string[] = []

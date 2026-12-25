@@ -16,7 +16,7 @@ afterEach(() => {
   rmSync(dir, { recursive: true, force: true })
 })
 
-const front = { lean: 'a', title: 'T', area: 'R', approved: 'true' }
+const front = { lean: 'a', title: 'T', area: 'R', approved: 'true', goal: undefined as string | undefined }
 const body = '## Statement\ns\n## Why it matters\nw\n## Proof\np\n'
 
 /** Writes `a.md` and loads it. */
@@ -102,6 +102,24 @@ test('reports an approved that is not a boolean', () => {
   const result = load({ approved: '"true"' })
   expectOneProblem(result, '"approved"')
   expect(result.prose[0].approved).toBe(false)
+})
+
+test('reads the goal flag', () => {
+  const { prose, problems } = load({ goal: 'true' })
+  expect(problems).toEqual([])
+  expect(prose[0].goal).toBe(true)
+})
+
+test('defaults goal to false', () => {
+  const { prose, problems } = load()
+  expect(problems).toEqual([])
+  expect(prose[0].goal).toBe(false)
+})
+
+test('reports a non-boolean goal', () => {
+  const result = load({ goal: '"true"' })
+  expectOneProblem(result, '"goal"')
+  expect(result.prose[0]).toMatchObject({ goal: false, approved: false })
 })
 
 test('getSite lists loader and page problems in one error', () => {
