@@ -1,18 +1,11 @@
 import Link from "next/link";
 import { MapFrame } from "@/app/_components/MapFrame";
-import { layoutMap, MAP, type MapItem, type Point } from "@/lib/layout";
+import { layoutMap, MAP, type MapItem, type Curve } from "@/lib/layout";
 import { KIND_LABEL } from "@/lib/types";
 
-/** Straight where it can be, and an S-bend between two heights otherwise. */
-function path([start, ...rest]: Point[]): string {
-  let from = start;
-  let d = `M${start.x} ${start.y}`;
-  for (const to of rest) {
-    const mid = (from.y + to.y) / 2;
-    d += from.x === to.x ? `V${to.y}` : `C${from.x} ${mid} ${to.x} ${mid} ${to.x} ${to.y}`;
-    from = to;
-  }
-  return d;
+/** The path of the curves of one line, which follow on from each other. */
+function path(curves: Curve[]): string {
+  return `M${curves[0][0].x} ${curves[0][0].y}` + curves.map(([, a, b, c]) => `C${a.x} ${a.y} ${b.x} ${b.y} ${c.x} ${c.y}`).join("");
 }
 
 /**
@@ -37,7 +30,7 @@ export function GoalMap({ title, items }: { title: string; items: MapItem[] }) {
         </desc>
         <g aria-hidden="true">
           {edges.map((edge) => (
-            <path key={`${edge.from} ${edge.to}`} d={path(edge.points)} data-from={edge.from} data-to={edge.to} />
+            <path key={`${edge.from} ${edge.to}`} d={path(edge.curves)} data-from={edge.from} data-to={edge.to} />
           ))}
         </g>
         {nodes.map(({ name, slug, title, kind, lines, x, y, w, h }) => (

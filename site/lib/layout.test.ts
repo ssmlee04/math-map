@@ -1,7 +1,7 @@
 import { describe, expect, test, vi } from 'vitest'
 import { getSite } from './build-pages'
 import { closure, toListItems } from './goals'
-import { layoutMap, MAP, reduceEdges, textWidth, wrapTitle, type MapItem } from './layout'
+import { layoutMap, MAP, reduceEdges, textWidth, wrapTitle, type Curve, type MapItem, type Point } from './layout'
 
 /** A list in reading order, from each page's name and what it depends on. */
 function list(deps: Record<string, string[]>): MapItem[] {
@@ -33,20 +33,93 @@ function expectSound(items: MapItem[]) {
     const from = nodeOf(map, edge.from)
     const to = nodeOf(map, edge.to)
     expect(from.y + from.h).toBeLessThan(to.y)
-    expect(edge.points[0]).toEqual({ x: from.x + from.w / 2, y: from.y + from.h })
-    expect(edge.points.at(-1)).toEqual({ x: to.x + to.w / 2, y: to.y })
-    for (const [i, q] of edge.points.slice(1).entries()) {
-      const p = edge.points[i]
-      // A line never goes up, and is drawn within the rectangle of its two ends.
-      expect(q.y).toBeGreaterThanOrEqual(p.y)
+    // It leaves the foot of the one box and reaches the head of the other.
+    const [start, end] = [edge.curves[0][0], edge.curves.at(-1)![3]]
+    expect([start.y, end.y]).toEqual([from.y + from.h, to.y])
+    expect(Math.abs(start.x - (from.x + from.w / 2))).toBeLessThan(from.w / 2)
+    expect(Math.abs(end.x - (to.x + to.w / 2))).toBeLessThan(to.w / 2)
+    for (const [i, curve] of edge.curves.entries()) {
+      if (i > 0) expect(curve[0]).toEqual(edge.curves[i - 1][3])
+    }
+  }
+  expectClearOfBoxes(map)
+  expectDistinct(map)
+  return map
+}
+
+/** A curve lies within the rectangle round its four points, so that rectangle must miss every box. */
+function expectClearOfBoxes(map: Layout) {
+  for (const { from, to, curves } of map.edges) {
+    for (const curve of curves) {
+      const xs = curve.map((p) => p.x)
+      const ys = curve.map((p) => p.y)
+      // A line never goes up.
+      expect(curve[3].y).toBeGreaterThanOrEqual(curve[0].y)
       for (const box of map.nodes) {
         const behind =
-          Math.min(p.x, q.x) < box.x + box.w && Math.max(p.x, q.x) > box.x && p.y < box.y + box.h && q.y > box.y
-        expect(behind, `${edge.from} to ${edge.to} passes behind ${box.name}`).toBe(false)
+          Math.min(...xs) < box.x + box.w && Math.max(...xs) > box.x && Math.min(...ys) < box.y + box.h && Math.max(...ys) > box.y
+        expect(behind, `${from} to ${to} passes behind ${box.name}`).toBe(false)
+        expect(Math.min(...xs)).toBeGreaterThanOrEqual(0)
+        expect(Math.max(...xs)).toBeLessThanOrEqual(map.width)
       }
     }
   }
-  return map
+}
+
+/** Points along a line, about a pixel apart. */
+function sample(curves: Curve[]): Point[] {
+  return curves.flatMap(([p0, p1, p2, p3]) => {
+    const steps = Math.ceil(Math.abs(p3.x - p0.x) + Math.abs(p3.y - p0.y))
+    return Array.from({ length: steps + 1 }, (_, i) => {
+      const t = i / steps
+      const at = (k: 'x' | 'y') =>
+        (1 - t) ** 3 * p0[k] + 3 * (1 - t) ** 2 * t * p1[k] + 3 * (1 - t) * t ** 2 * p2[k] + t ** 3 * p3[k]
+      return { x: at('x'), y: at('y') }
+    })
+  })
+}
+
+/**
+ * Two lines may be drawn together only if they start at the same box or end at the same box.
+ * Others must keep 6px apart where both run straight down, and elsewhere may only cross.
+ */
+function expectDistinct(map: Layout) {
+  const NEAR = 2
+  const CROSSING = 12
+  const problems: string[] = []
+  const lines = map.edges.map((edge) => {
+    const points = sample(edge.curves)
+    const cells = new Set(points.map((p) => `${Math.round(p.x / NEAR)},${Math.round(p.y / NEAR)}`))
+    const upright = edge.curves.filter(([a, b, c, d]) => a.x === b.x && b.x === c.x && c.x === d.x)
+    return { ...edge, points, cells, upright }
+  })
+  const near = (p: Point, cells: Set<string>) => {
+    const x = Math.round(p.x / NEAR)
+    const y = Math.round(p.y / NEAR)
+    return [-1, 0, 1].some((dx) => [-1, 0, 1].some((dy) => cells.has(`${x + dx},${y + dy}`)))
+  }
+
+  for (const [i, a] of lines.entries()) {
+    for (const b of lines.slice(i + 1)) {
+      if (a.from === b.from || a.to === b.to) continue
+      const pair = `${a.from}→${a.to} and ${b.from}→${b.to}`
+      for (const u of a.upright) {
+        for (const v of b.upright) {
+          const together = Math.min(u[3].y, v[3].y) - Math.max(u[0].y, v[0].y)
+          if (together > 0 && Math.abs(u[0].x - v[0].x) < 6) problems.push(`${pair} run down side by side at x=${u[0].x}`)
+        }
+      }
+      let run = 0
+      let longest = 0
+      for (const [k, p] of a.points.entries()) {
+        const step = k ? Math.hypot(p.x - a.points[k - 1].x, p.y - a.points[k - 1].y) : 0
+        run = near(p, b.cells) ? run + step : 0
+        longest = Math.max(longest, run)
+      }
+      if (longest > CROSSING) problems.push(`${pair} are drawn over each other for ${Math.round(longest)}px`)
+    }
+  }
+  expect(problems).toEqual([])
 }
 
 /** The list of every goal there is. Drafts count: a page need not be approved to be mapped. */
@@ -65,6 +138,16 @@ test('removes an edge implied by a longer path', () => {
     { from: 'c', to: 'b' },
     { from: 'd', to: 'c' },
   ])
+})
+
+test('ignores a dependency that is not in the list', () => {
+  expect(reduceEdges(list({ a: ['gone'], b: ['a', 'gone'] }))).toEqual([{ from: 'b', to: 'a' }])
+})
+
+test('counts no character narrower than Georgia draws it', () => {
+  // Widths in em, measured in Georgia.
+  const measured = { '&': 0.71, '–': 0.643, '+': 0.643, '=': 0.643, '<': 0.643, '−': 0.643, '×': 0.643, '≤': 0.643, '…': 0.807, H: 0.815, W: 0.976, m: 0.881, 'É': 0.653, 'Œ': 0.998 }
+  for (const [char, ems] of Object.entries(measured)) expect(textWidth(char), char).toBeGreaterThanOrEqual(ems * MAP.font)
 })
 
 test('keeps edges that are not implied', () => {
@@ -91,6 +174,14 @@ test('puts a page above everything it depends on', () => {
 describe('on the real goals', () => {
   test('no two boxes overlap', () => {
     realGoals().forEach(expectSound)
+  }, 30_000)
+
+  test('edges do not pass through boxes', () => {
+    realGoals().forEach((items) => expectClearOfBoxes(layoutMap(items)))
+  }, 30_000)
+
+  test('no two unrelated edges share a segment', () => {
+    realGoals().forEach((items) => expectDistinct(layoutMap(items)))
   }, 30_000)
 
   test('every edge joins two nodes in the layout', () => {
@@ -141,6 +232,37 @@ describe('stress cases', () => {
     const tower = { t0: [], t1: ['t0'], t2: ['t1'], t3: ['t2'] }
     const wide = Object.fromEntries(many(8).map((name) => [name, []]))
     expectSound(list({ ...wide, ...tower, top: [...many(8), 't3'] }))
+  })
+
+  test('lines that pass between the same two boxes', () => {
+    // Three pages in the top row, each reaching a different page at the bottom past a row of two.
+    expectSound(
+      list({
+        a: [], b: [], c: [],
+        m: ['a'], n: ['b'],
+        x: ['m', 'a'], y: ['n', 'b'], z: ['m', 'n', 'c'],
+      }),
+    )
+  })
+
+  test('lines that swap columns', () => {
+    // Columns line up between two rows of the same length, and each page reaches across to the other.
+    expectSound(list({ a: [], b: [], c: ['b'], d: ['a'], e: ['c', 'a'], f: ['d', 'b'] }))
+  })
+
+  test('many small random lists', () => {
+    let seed = 1
+    const random = (n: number) => (seed = (seed * 48271) % 2147483647) % n
+    for (let round = 0; round < 150; round++) {
+      const names = Array.from({ length: 4 + random(14) }, (_, i) => `p${i}`)
+      expectSound(list(Object.fromEntries(names.map((name, i) => [name, names.slice(0, i).filter(() => random(4) === 0)]))))
+    }
+  }, 60_000)
+
+  test('a title with an en dash and an ampersand', () => {
+    const [item] = list({ a: [] })
+    const map = expectSound([{ ...item, title: 'Sums & limits–a Cauchy–Schwarz & Hölder test' }])
+    expect(map.nodes[0].lines.length).toBeGreaterThan(1)
   })
 
   test('a title of 60 characters', () => {
