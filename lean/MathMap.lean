@@ -8,3 +8,4 @@ import MathMap.Seq
 import MathMap.Monotone
 import MathMap.Subseq
 import MathMap.Decreasing
+import MathMap.BolzanoWeierstrass
