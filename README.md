@@ -8,6 +8,7 @@ A free website where anyone can learn mathematics by following dependencies. Eve
 
 - A page with `goal: true` in its header is a goal. It has a goal page, `/goal/<slug>`, with a map (a diagram of the goal's dependencies, each page above the pages it depends on) and a reading list: the goal and every page beneath it, each listed after the pages it depends on. The home page lists the goals, and each page lists the goals it is on the way to.
 - A reader can mark a page as known. The marks are kept in the browser's storage; there is no account. Goal pages then show how many pages are left, which page comes next, and which are ready to learn (everything they directly depend on is marked), and the map marks known and ready pages.
+- The map leaves out a line when the dependency is already implied by a longer path, so not every dependency is drawn as its own line. The lists on each page show all of them.
 
 ## Layout
 
@@ -22,7 +23,7 @@ A free website where anyone can learn mathematics by following dependencies. Eve
 
 You need [elan](https://github.com/leanprover/elan) (which installs Lean), Node 22 or later, and pnpm. The first time, run `lake exe cache get` in `lean/` to download mathlib already compiled, and `pnpm install` in `site/`.
 
-1. Write the declaration in the namespace `MathMap`, in a module under `lean/MathMap/`, and tag it `@[page definition]`, `@[page lemma]`, `@[page theorem]` or `@[page start]` (a starting point that is assumed). Import a new module in `lean/MathMap.lean`.
+1. Write the declaration in the namespace `MathMap`, in a module directly in `lean/MathMap/` (not in a subfolder, where the import check does not look), and tag it `@[page definition]`, `@[page lemma]`, `@[page theorem]` or `@[page start]` (a starting point that is assumed). Import a new module in `lean/MathMap.lean`.
 2. Write `content/<slug>.md`; the file name becomes the page's address:
 
    ```markdown
